@@ -340,6 +340,26 @@ wins. Phase 1 emits the named PROPOSED `futures_leverage` default and enforces t
 the derivation formula stays **not implemented** and no formula is invented. Recorded as
 `docs/10` R-12. If a percentages-only formula is wanted later, it needs an owner decision first.
 
+**Implementation note (Phase 5 documentation conflict, no new decision topic):** the per-worker text
+in `specs/phase-5/spec.md`, `plan.md` and `tasks.md` says the futures VI cross "trading timeframe is
+OPEN — not implemented". That is stale and disagrees with the owner's own decision in Q-11 / OI-03
+(2026-11-19): "Timeframe: use 15 minutes as a named configurable PROPOSED parameter; do not read the
+cross from an unapproved timeframe." It also disagrees with the "Resolved" lists inside those same
+documents, `docs/10` OI-03 and `docs/05` "Futures VI cross". The owner decision wins: Phase 5
+implements the named PROPOSED parameter `fut_vi_ema_timeframe` = `15m`, flagged for owner review, and
+returns no vote from any other timeframe. The stale "OPEN" wording in the three planning documents
+is corrected to say "PROPOSED — not a confirmed rule, flagged for review". No rule is invented, no
+threshold is relaxed and no new rule ID is created. Recorded as `docs/10` R-13.
+
+**Implementation note — dual config/skill parameter names (docs/10 R-14):** two Phase 5 skills name
+an approved parameter differently from the existing single-config key for the same value. The
+Insider Trend skill uses `it_candle_count` where the config already holds `insider_trend_candles` = 18;
+the shared `insider_levels` helper therefore takes an optional `count_key`. No value, threshold or
+data field changes and no new rule ID is created. The skill's exact name is added to
+`src/nexora/config/defaults.yaml` with the same approved value/source and the futures worker reads it,
+while spot callers keep the unchanged default. Recorded so the dual name is visible, never silently
+substituted.
+
 **Owner change to an earlier owner decision (not a book difference):** D14 originally named only the
 web app and Telegram as alert channels. On 2026-11-20 the owner extended D14 under Q-35 / OI-23 with
 a **Discord webhook secondary fallback** when a Telegram alert still fails after one retry. Telegram

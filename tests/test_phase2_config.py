@@ -9,7 +9,7 @@ from nexora.config import ConfigError, load_config
 
 def test_config_version_and_four_proposed_flags_default_disabled():
     config = load_config()
-    assert config.version == "phase-4-railway-shadow-1"
+    assert config.version == "phase-5-futures-1"
     for key in (
         "methods.scalp.support_rsi.enabled",
         "methods.scalp.engulfing.enabled",

@@ -13,6 +13,7 @@ from typing import Any
 
 from ..config import Config
 from .recheck_phase2 import PHASE2_CHECKERS
+from .recheck_phase5 import PHASE5_CHECKERS, phase5_config_required
 
 Checker = Callable[[Any, Any, Config], bool]
 
@@ -127,6 +128,9 @@ CHECKERS: dict[str, Checker] = {
 # Phase 2 spot conditions, plus an upgraded shared support check that accepts
 # both the Phase 1 zone shape and the Phase 2 point shape. CF-08, AT-08.
 CHECKERS.update(PHASE2_CHECKERS)
+# Phase 5 futures conditions, kept in their own module so the Phase 1/2
+# checkers stay untouched (CF-08, AT-08).
+CHECKERS.update(PHASE5_CHECKERS)
 
 
 def _config_required_subset(name: str, config: Config) -> dict[str, Any]:
@@ -148,6 +152,9 @@ def _config_required_subset(name: str, config: Config) -> dict[str, Any]:
             "shift_band": [config.require("support_rsi_shift_band_low"),
                            config.require("support_rsi_shift_band_high")],
         }
+    futures_required = phase5_config_required(name, config)
+    if futures_required:
+        return futures_required
     return {}
 
 
