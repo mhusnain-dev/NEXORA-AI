@@ -1,0 +1,18 @@
+[
+  {
+    "key": "PASSCOIN",
+    "value": {"rank": 10, "followers": 500000, "total_supply": 1000000000, "circulating_supply": 800000000, "max_supply": 1000000000}
+  },
+  {
+    "key": "LOWCIRC",
+    "value": {"rank": 10, "followers": 500000, "total_supply": 1000000000, "circulating_supply": 600000000, "max_supply": 1000000000}
+  },
+  {
+    "key": "BADRANK",
+    "value": {"rank": 501, "followers": 500000, "total_supply": 1000000000, "circulating_supply": 800000000, "max_supply": 1000000000}
+  },
+  {
+    "key": "NOFOLLOWERS",
+    "value": {"rank": 10, "followers": null, "total_supply": 1000000000, "circulating_supply": 800000000, "max_supply": 1000000000}
+  }
+]

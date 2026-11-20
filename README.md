@@ -1,9 +1,10 @@
-# NEXORA AI — planning repo and Phase 0 implementation
+# NEXORA AI — planning repo, Phase 0 and Phase 1 implementation
 
 This repository began as a **planning repo**: specifications, 28 skills, a roadmap, questions,
 schemas and traceability docs. On 2026-11-20 the owner authorised an implementation pass. Phase 0
-foundation code now lives in `src/nexora/` with recorded-fixture tests in `tests/`; the planning docs
-remain the source of truth. There is still **no trade execution and no secret** in the repository.
+foundations and the Phase 1 core pipeline now live in `src/nexora/` with recorded-fixture tests in
+`tests/`; the planning docs remain the source of truth. There is still **no trade execution and no
+secret** in the repository.
 
 ## What this project is
 
@@ -28,10 +29,10 @@ withdraws funds.
 ## Where to start
 
 Read `SPINE.md` first, then `AGENTS.md`. `SPINE.md` records what is done, what is open and the exact
-next step. All owner decision questions are resolved. Phase 0 foundations are built; the remaining
-work is at the **phase gate D5**: live TradingView/Coinglass feasibility, the Singapore region test,
-the NVIDIA measurement and secret/session wiring need owner access. Run `python3 -m pytest -q` for the
-32 fixture-only implementation tests.
+next step. All owner decision questions are resolved. Phase 0 foundations and the Phase 1 core
+pipeline are built; the remaining live work still needs owner access (TradingView/Coinglass
+feasibility, Singapore region test, NVIDIA measurement and secret/session wiring). Run
+`python3 -m pytest -q` for the recorded-fixture implementation tests.
 
 ## Layout
 
@@ -46,6 +47,6 @@ the NVIDIA measurement and secret/session wiring need owner access. Run `python3
 | `questions/QUESTIONS.md` | Conflicts, gaps, answers and the owner decision log |
 | `SPINE.md` | Resume point for every session |
 | `pyproject.toml` | Python package and test configuration |
-| `src/nexora/` | Phase 0 implementation: config, secret-safe logging, browser throttle, data readers, replay harness, model self-test |
+| `src/nexora/` | Implementation: config, secret-safe logging, browser throttle, data readers, replay harness, model self-test, gates, workers, orchestrator, signal engine and validator |
 | `tests/` | Recorded fixtures and executable acceptance tests (no network) |
 | `specs/phase-0/feasibility_report.md`, `specs/phase-0/discovery_report.md` | Draft deliverables; live verification marked NOT VERIFIED |

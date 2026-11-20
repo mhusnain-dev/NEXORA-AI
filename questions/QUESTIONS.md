@@ -333,6 +333,13 @@ We follow the owner's decision in every case below. Each is listed so you can se
 | C-16 | `docs/05` Insider Trend: "PROPOSED: including the current candle" | NR-01 is APPROVED: closed candles only, evaluated as of a candle close. Current candle stays **OPEN — not implemented**; the 18 candles must be closed | `docs/05` "Insider Trend"; `docs/04` NR-01; flagged by futures skill build |
 | C-17 | Book swing Method 2 lists only Coin Hunting and the order block (no Fear & Greed, no Insider Trend) | Owner decision: Coin Hunting + Insider Trend (1M) + Fear & Greed are MANDATORY for every swing trade, including Method 2 | Q-02 follow-up, OI-08 part; book ch. 6 Method 2; `skills/method-swing-order-block/SKILL.md` |
 
+**Implementation note (documentation conflict, no new decision topic):** the signal-engine skill
+step 8 derives leverage using an account value, while Q-18 / OI-15 resolved that signals show risk
+and size as percentages only and that no account value may be used or invented. The owner decision
+wins. Phase 1 emits the named PROPOSED `futures_leverage` default and enforces the approved 20x cap;
+the derivation formula stays **not implemented** and no formula is invented. Recorded as
+`docs/10` R-12. If a percentages-only formula is wanted later, it needs an owner decision first.
+
 **Owner change to an earlier owner decision (not a book difference):** D14 originally named only the
 web app and Telegram as alert channels. On 2026-11-20 the owner extended D14 under Q-35 / OI-23 with
 a **Discord webhook secondary fallback** when a Telegram alert still fails after one retry. Telegram

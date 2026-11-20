@@ -69,6 +69,7 @@ value, region result or secret is invented in this planning repo.
 | R-09 | Futures use leverage; a small move against the position can approach liquidation. | Mandatory stop, caps, isolated margin; exact liquidation price from official Binance data (FU-10) with a flagged 2× fallback. No stop-distance cap (NR-23 5% removed). |
 | R-10 | If the Telegram channel is shared with other people, rules about publishing trading signals may apply where the owner and the readers live. | The owner checks before sharing. |
 | R-11 | The owner extended D14 on 2026-11-20 (Q-35 / OI-23) with a Discord webhook fallback when Telegram delivery fails after one retry. Telegram and the web app remain primary; the new channel is only a secondary delivery path. | Recorded in `docs/01` D14, `questions/QUESTIONS.md` Q-35 and rule NW-07/AT-44. Webhook endpoint from official Discord docs at implementation (no invented URL/field); only the env-var name `DISCORD_WEBHOOK_URL` is in the repo. No change to the six event types or the disclaimer. |
+| R-12 | The signal-engine skill's leverage step uses an account value to derive leverage, but Q-18 / OI-15 resolved that signals show percentages only and no account value may be used or invented. | Implementation note, not a new owner decision: Phase 1 emits the named PROPOSED `futures_leverage` default and enforces the approved 20x cap. Derivation is **not implemented**; no formula is invented. Logged in `questions/QUESTIONS.md` after the conflict table. |
 
 ## Questions for the human
 
