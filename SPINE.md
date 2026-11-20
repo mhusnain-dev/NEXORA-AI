@@ -2,9 +2,11 @@
 
 **Last updated:** 2026-11-20 (OpenCode session). **Read this file first at the start of every session.**
 
-This is a **PLANNING repo only**: specs, 28 skills, a roadmap, questions and schemas. There is **no
-production application code**, no trade execution and no secret in the repository. Throw-away test
-scripts live in `/tmp/opencode/` and only test a skill rule.
+This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
+2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundation code now lives
+in `src/nexora/` with recorded-fixture tests in `tests/`; the planning docs remain the source of
+truth. There is still **no trade execution and no secret** in the repository. Throw-away planning
+harnesses live in `/tmp/opencode/`; they only test planning rules.
 
 ---
 
@@ -101,15 +103,16 @@ measured or supplied by the owner.
 
 ## 5. Where to start right now
 
-1. **No owner decision topic remains** (§4A is empty). The design/pass is complete for all owner
+1. **No owner decision topic remains** (§4A is empty). The design pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
-2. At the next phase gate, the remaining work is runtime, not design, and is now written as explicit
-   build tasks: OI-18/Q-20 (phase-0 task B5 — model + rate-limit measurement), OI-19/Q-19 (phase-0 D2
-   and phase-4 A4/A5 — region test + secret wiring), and the Discord fallback NW-07 (phase-3 A7 —
-   endpoint from official docs at implementation; only the env-var name is in the repo). None is a
-   pending design decision; all need owner-supplied values/access at the stated phase.
-3. Do **not** start production implementation in this planning repo. Deliverables stay specs, skills,
-   roadmap, questions and schemas. When resuming, re-read this file and `AGENTS.md` first.
+2. Phase 0 implementation is built on branch `feature/phase-0-implementation`: tasks A1–A4, B1–B4 and
+   the B5 mechanism are code-complete, with 32 fixture-only tests passing. Draft deliverables are
+   `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
+3. **Phase gate D5 — STOP.** Live TradingView/Coinglass work (C1–C10), the Singapore region test,
+   the NVIDIA measurement, and secret/session wiring need owner access; they are marked NOT VERIFIED
+   or not run. Do not fabricate screenshots, findings or values. The owner reviews the feasibility
+   report against `specs/phase-0/spec.md` before indicator integration or the next phase. Runtime
+   gates stay as build tasks: OI-18/Q-20 (B5), OI-19/Q-19 (D2, phase-4 A4/A5), NW-07 (phase-3 A7).
 
 ---
 
@@ -127,9 +130,11 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
+python3 -m pytest -q                                 # Phase 0 implementation (27 recorded-fixture tests)
 ```
 
-Last run (2026-11-20, after build-plan fold-in): validator + all eight harnesses passed (no failures).
+Last run (2026-11-20, after independent review fixes): validator + all eight planning harnesses
+passed; `python3 -m pytest -q` → 32 passed. No failures.
 
 Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
 add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
@@ -145,6 +150,8 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
 - Rule IDs: `docs/11`; numeric rules: `docs/04`; tests: `docs/09`; skills: `docs/03` + `skills/<name>/`.
 - Phases: `specs/phase-0` … `specs/phase-5` (`spec.md`, `plan.md`, `tasks.md` each), `roadmap/ROADMAP.md`.
 - Deployment and secrets: `docs/07` (names only).
+- Phase 0 implementation: `src/nexora/` (config, logging, data, harness, selftest, browser), `tests/`
+  (recorded fixtures only), `pyproject.toml`, `specs/phase-0/{feasibility_report,discovery_report}.md`.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -175,3 +182,12 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   gates still need owner-supplied measurement/access at their phase.
 - 2026-11-20 — Published the planning repo to `mhusnain-dev/NEXORA-AI` via pull request `feature/planning-repo-baseline`
   → `main`; added `README.md` and the GitHub remote note in §7. No secrets committed.
+- 2026-11-20 — Owner authorised implementation. On `feature/phase-0-implementation` built Phase 0
+  foundations: single config (NR-01…NR-27), secret-safe logging, SY-11 throttle, SessionProblem,
+  Binance/CMC fixture readers, no-look-ahead replay, fail-closed model self-test; 27 pytest tests pass.
+  Draft discovery and feasibility reports mark all live page/region work NOT VERIFIED. Stop at gate D5.
+- 2026-11-20 — Independent review fixes before PR #3: CMC now enforces the configured refresh age by
+  default and records a missing follower count as page-read-required; the self-test no longer gates
+  signals on vision (SKILL.md step 6/8); NR-15's PROPOSED bearish RSI values moved out of approved
+  numeric rules into named PROPOSED parameters; throttle built from config; fixed klines provenance;
+  documented the A4 full rule-test gap. 32 tests pass.

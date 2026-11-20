@@ -1,0 +1,19 @@
+[project]
+name = "nexora"
+version = "0.1.0"
+description = "NEXORA Phase 0 implementation: foundations, data layer, replay harness and model self-test"
+requires-python = ">=3.11"
+dependencies = [
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+browser = ["playwright>=1.40"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

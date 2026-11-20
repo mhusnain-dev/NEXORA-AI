@@ -1,0 +1,8 @@
+{
+  "timezone": "UTC",
+  "symbols": [
+    {"symbol": "BTCUSDT", "baseAsset": "BTC", "quoteAsset": "USDT", "status": "TRADING"},
+    {"symbol": "ETHUSDT", "baseAsset": "ETH", "quoteAsset": "USDT", "status": "TRADING"},
+    {"symbol": "BNBFDUSD", "baseAsset": "BNB", "quoteAsset": "FDUSD", "status": "TRADING"}
+  ]
+}

@@ -1,0 +1,344 @@
+# NEXORA — the ONE configuration file.
+#
+# Rule (AGENTS.md / specs/constitution.md): every trading number and default
+# lives here; no number is inline in code. PROPOSED values are named parameters
+# with their stated default and are flagged. OPEN / not-specified values are
+# null and must never be guessed in code.
+#
+# Provenance: docs/04 (NR-01..NR-27), docs/06 (sources and paths),
+# docs/07 (environment variable names and intervals), docs/11 (rule IDs),
+# specs/phase-0/tasks.md (build tasks).
+
+config_version: "phase-0-foundations-1"
+
+numeric_rules:
+  NR-01:
+    status: APPROVED
+    source: "docs/04 NR-01; Q-28"
+    values:
+      closed_candles_only: true
+      timezone: UTC
+      candle_close_minutes_utc: [0, 15, 30, 45]
+      scan_delay_minutes: null  # not specified; no delay invented
+  NR-02:
+    status: APPROVED
+    source: "docs/04 NR-02"
+    values:
+      pivot_n: 2
+  NR-03:
+    status: APPROVED
+    source: "docs/04 NR-03"
+    values:
+      atr_period: 14
+      atr_smoothing: Wilder
+  NR-04:
+    status: APPROVED
+    source: "docs/04 NR-04"
+    values:
+      trend_pivot_count: 2
+      consol_lookback: 20
+      consol_range_pct_1d: 5
+      consol_range_pct_1h: 2
+  NR-05:
+    status: APPROVED
+    source: "docs/04 NR-05"
+    values:
+      break_mode: either
+  NR-06:
+    status: COURSE
+    source: "docs/04 NR-06 (descriptive zone definitions; no numeric term)"
+    values: {}
+  NR-07:
+    status: APPROVED
+    source: "docs/04 NR-07"
+    values:
+      at_level_pct: 0.3
+  NR-08:
+    status: APPROVED
+    source: "docs/04 NR-08"
+    values:
+      rsi_near_30_low: 27
+      rsi_near_30_high: 33
+      rsi_exact_4h_low: 30
+      rsi_exact_4h_high: 33
+      rsi_exact_1h_low: 30
+      rsi_exact_1h_high: 32
+      rsi_exact_1h_alt_low: 34
+      rsi_exact_1h_alt_high: 35
+      rsi_entry: 30
+  NR-09:
+    status: APPROVED
+    source: "docs/04 NR-09"
+    values:
+      rejection_wick_body_ratio: 2
+  NR-10:
+    status: APPROVED
+    source: "docs/04 NR-10"
+    values:
+      resistance_cluster_pct: 0.3
+      min_pivot_highs: 2
+  NR-11:
+    status: APPROVED
+    source: "docs/04 NR-11"
+    values:
+      fvg_lookback: 50
+  NR-12:
+    status: APPROVED
+    source: "docs/04 NR-12"
+    values:
+      ob_impulse_atr: 3
+      ob_impulse_bars: 5
+      ob_valid_bars: 30
+  NR-13:
+    status: APPROVED
+    source: "docs/04 NR-13"
+    values:
+      liquidity_min_usd: 1000000
+      liquidity_scale_top_third: true
+      liquidity_heatmap_ranges: ["12h", "24h", "48h"]
+  NR-14:
+    status: APPROVED
+    source: "docs/04 NR-14"
+    values:
+      transparent_body_ratio_max: 0.10
+  NR-15:
+    status: APPROVED
+    source: "docs/04 NR-15 (approved pivot-bar bounds; the bearish RSI zone is a separate PROPOSED parameter)"
+    values:
+      hb_min_bars: 3
+      hb_max_bars: 50
+  NR-16:
+    status: APPROVED
+    source: "docs/04 NR-16"
+    values:
+      entry_offset_points: 1
+      entry_offset_pct: 0.1
+  NR-17:
+    status: APPROVED
+    source: "docs/04 NR-17; Q-01 group 4 / Q-22"
+    values:
+      signal_expiry_candles: 2
+  NR-18:
+    status: APPROVED
+    source: "docs/04 NR-18; gate-coin-hunting CH-01..CH-05"
+    values:
+      rank_max: 500
+      followers_min: 200000
+      total_supply_min: 1000000
+      total_supply_max: 50000000000
+      circulating_total_min: 0.70
+  NR-19:
+    status: APPROVED
+    source: "docs/04 NR-19; Q-14 parts 2-3; GA-08"
+    values:
+      gains_top_n: 7
+      change_min_pct: 10
+      change_max_pct: 40
+      listed_min_months: 8
+      quote_assets: [USDT, FDUSD, USDC]
+  NR-20:
+    status: APPROVED
+    source: "docs/04 NR-20"
+    values:
+      fear_greed_buy_max: 19
+      fear_greed_dca_max: 9
+  NR-21:
+    status: APPROVED
+    source: "docs/04 NR-21"
+    values:
+      vi_rsi_cross: 55
+      vi_window: 6
+  NR-22:
+    status: APPROVED
+    source: "docs/04 NR-22"
+    values:
+      watch_arrival_pct: 0.2
+  NR-23:
+    status: APPROVED
+    source: "docs/04 NR-23; Q-01 group 5; Q-17 part 2"
+    values:
+      stop_buffer_atr: 0.5
+      stop_max_pct: null  # REMOVED under Q-17 part 2 — no stop-distance cap
+  NR-24:
+    status: APPROVED
+    source: "docs/04 NR-24"
+    values:
+      cooldown_hours: 24
+  NR-25:
+    status: APPROVED
+    source: "docs/04 NR-25"
+    values:
+      dedupe_hours: 1
+  NR-26:
+    status: APPROVED
+    source: "docs/04 NR-26; Q-25"
+    values:
+      news_level2_timeout_hours: 6
+  NR-27:
+    status: APPROVED
+    source: "docs/04 NR-27; Q-35 / OI-23 (owner-specified)"
+    values:
+      telegram_send_retries: 1  # no backoff delay specified
+
+# Named configurable parameters. Sources state where each value comes from.
+parameters:
+  # Phase 0 build tasks B4/B5 — selftest mechanism APPROVED (D03, Q-20);
+  # the interval itself is a PROPOSED named parameter.
+  selftest_interval_hours:
+    value: 24
+    status: PROPOSED
+    source: "skills/llm-model-selftest/SKILL.md; specs/phase-0/tasks.md B5"
+  selftest_run_at_first_start:
+    value: true
+    status: APPROVED
+    source: "specs/phase-0/tasks.md B5"
+  nr15_bearish_rsi_low:
+    value: 60
+    status: PROPOSED
+    source: "docs/04 NR-15 — bearish futures RSI zone, owner review pending (not an APPROVED rule)"
+  nr15_bearish_rsi_high:
+    value: 75
+    status: PROPOSED
+    source: "docs/04 NR-15 — bearish futures RSI zone, owner review pending (not an APPROVED rule)"
+  rate_limit_header_names:
+    value: []            # official header name not specified — discovery item, do not invent
+    status: OPEN
+    source: "docs/06 NVIDIA NIM; skills/llm-model-selftest/SKILL.md step 5"
+  rate_limit_body_paths:
+    value: []            # official counter field not specified — discovery item, do not invent
+    status: OPEN
+    source: "docs/06 NVIDIA NIM; skills/llm-model-selftest/SKILL.md step 5"
+  selftest_fixture_chat_prompt_path:
+    value: "tests/fixtures/selftest/chat_prompt.txt"
+    status: PROPOSED
+    source: "skills/llm-model-selftest/SKILL.md 'Data required'"
+  selftest_fixture_tool_schema_path:
+    value: "tests/fixtures/selftest/tool_schema.json"
+    status: PROPOSED
+    source: "skills/llm-model-selftest/SKILL.md 'Data required'"
+  selftest_fixture_image_path:
+    value: "tests/fixtures/selftest/image_description.json"
+    status: PROPOSED
+    source: "skills/llm-model-selftest/SKILL.md 'Data required'"
+
+  # Cadence and throttle.
+  scan_interval_minutes:
+    value: 15
+    status: APPROVED
+    source: "docs/07; SY-09; NR-01"
+  news_interval_minutes:
+    value: 5
+    status: APPROVED
+    source: "docs/07; Q-26"
+  browser_page_loads_per_minute:
+    value: 6
+    status: APPROVED
+    source: "docs/06; SY-11 / AT-34 (Q-27, Q-32)"
+  browser_throttle_window_seconds:
+    value: 60
+    status: APPROVED
+    source: "SY-11 — one minute (docs/06: at most 6 page loads per minute)"
+
+  # Source addresses. Paths come from docs/06; hosts/official addresses are
+  # recorded from official documentation during discovery — never guessed here.
+  binance_spot_rest_base_url:
+    value: null
+    status: OPEN
+    source: "docs/06 discovery task — official address recorded during discovery"
+  binance_spot_exchange_info_path:
+    value: "/api/v3/exchangeInfo"
+    status: APPROVED
+    source: "docs/06 Binance D04"
+  binance_spot_klines_path:
+    value: "/api/v3/klines"
+    status: APPROVED
+    source: "docs/06 Binance D04"
+  binance_spot_ticker_24hr_path:
+    value: "/api/v3/ticker/24hr"
+    status: APPROVED
+    source: "docs/06 Binance D04"
+  binance_klines_field_order:
+    value:
+      - open_time
+      - open
+      - high
+      - low
+      - close
+      - volume
+      - close_time
+      - quote_asset_volume
+      - number_of_trades
+      - taker_buy_base_volume
+      - taker_buy_quote_volume
+      - ignore
+    status: PROPOSED
+    source: "official Binance klines response field order — verify against official docs during discovery (docs/06 requires official-doc reading)"
+  binance_futures_exchange_info_path:
+    value: "/fapi/v1/exchangeInfo"
+    status: APPROVED
+    source: "docs/06 Binance D04"
+  binance_futures_klines_path:
+    value: "/fapi/v1/klines"
+    status: APPROVED
+    source: "docs/06 Binance D04"
+  nvidia_models_path:
+    value: "/v1/models"
+    status: APPROVED
+    source: "docs/06 NVIDIA NIM D03"
+  cmc_api_base_url:
+    value: null
+    status: OPEN
+    source: "docs/06 CMC discovery task — official address recorded during discovery"
+  cmc_listings_path:
+    value: null
+    status: OPEN
+    source: "docs/06 CMC discovery task — official path recorded during discovery; no path invented"
+  cmc_slow_field_refresh_hours:
+    value: 24
+    status: PROPOSED
+    source: "docs/06 'Cache slow fields and refresh daily' — daily expressed as a named parameter"
+
+  # Official-source config keys (addresses from official docs during discovery).
+  gains_monitoring_tag_source:
+    value: null
+    status: OPEN
+    source: "docs/06 GA-08 — official address recorded during discovery"
+  gains_delisting_source:
+    value: null
+    status: OPEN
+    source: "docs/06 GA-08 — official address recorded during discovery"
+  gains_source_cache_scope:
+    value: scan
+    status: APPROVED
+    source: "docs/06 GA-08"
+  futures_liquidation_source:
+    value: null
+    status: OPEN
+    source: "docs/06 FU-10 — official address recorded during discovery"
+  futures_liquidation_read_method:
+    value: playwright
+    status: APPROVED
+    source: "docs/06 FU-10 (alternative: binance_readonly_api)"
+  futures_liquidation_cache_scope:
+    value: scan
+    status: APPROVED
+    source: "docs/06 FU-10"
+
+  # Secret names only — values are environment variables (docs/07).
+  secret_env_names:
+    value:
+      - NVIDIA_API_KEY
+      - NVIDIA_BASE_URL
+      - BINANCE_API_KEY
+      - BINANCE_API_SECRET
+      - CMC_API_KEY
+      - TELEGRAM_BOT_TOKEN
+      - TELEGRAM_CHANNEL_ID
+      - DISCORD_WEBHOOK_URL
+      - DATABASE_URL
+      - REDIS_URL
+      - DASHBOARD_ADMIN_USER
+      - DASHBOARD_ADMIN_PASSWORD_HASH
+      - SESSION_STATE_DIR
+    status: APPROVED
+    source: "docs/07; names only, never values"
