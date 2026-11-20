@@ -1,0 +1,12 @@
+{
+  "type": "function",
+  "function": {
+    "name": "report_status",
+    "description": "Report a fixed status word for a capability test.",
+    "parameters": {
+      "type": "object",
+      "properties": {"status": {"type": "string"}},
+      "required": ["status"]
+    }
+  }
+}
