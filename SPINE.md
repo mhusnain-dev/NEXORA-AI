@@ -1,11 +1,12 @@
 # SPINE — NEXORA planning repo resume point
 
-**Last updated:** 2026-11-20 (OpenCode session — Phase 2 remaining spot methods + support workers build). **Read this file first at the start of every session.**
+**Last updated:** 2026-11-20 (OpenCode session — Phase 3 web app, notifier, News Watch-Dog, Loss Guard and end-to-end replay build). **Read this file first at the start of every session.**
 
 This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
-2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations and the Phase 1
-core pipeline now live in `src/nexora/` with recorded-fixture tests in `tests/`; the planning docs
-remain the source of truth. There is still **no trade execution and no secret** in the repository.
+2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations, the Phase 1
+core pipeline, Phase 2 remaining spot methods and Phase 3 delivery/safety now live in `src/nexora/`
+with recorded-fixture tests in `tests/`; the planning docs remain the source of truth. There is still
+**no trade execution and no secret** in the repository.
 Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning rules.
 
 ---
@@ -99,6 +100,11 @@ measured or supplied by the owner.
 - `C-01`, `C-12`…`C-16` recorded in the docs; `AT-22` and `AT-13` stay flagged and are **not** used as
   passing tests (no independent indicator engine, no arbitrary tolerance).
 - PROPOSED parameters kept flagged, not promoted: FU-04, FU-05, FU-06, FU-09, NR-15, GA-07, SE-04.
+- Phase 3 flags kept visible: PR-09 average-TP **display** is PROPOSED (`loss_guard_weighted_average_display`
+  default `disabled`); DCA-2 1D RSI band is `OPEN — not implemented` (E3 is never a validated buy);
+  NW-03 Level 3 clear rule is PROPOSED (owner-only clear, never automatic). Level 3 pop-up with sound
+  (`level3_popup_sound`) is APPROVED and default on — a named flag, not a review flag. No docs/11 rule ID
+  exists for the dashboard UI, so it is described in words, never invented.
 - `R-12`: the skill's leverage-derivation step needs an account value that Q-18 forbids; Phase 1
   uses the named `futures_leverage` default and the approved cap. Derivation stays **not implemented**.
 
@@ -109,20 +115,25 @@ measured or supplied by the owner.
 1. **No owner decision topic remains** (§4A is empty). The design pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
 2. Phase 0 is built and merged (PR #3, base `3c6fc13`); Phase 1 core pipeline is built and merged
-   (PR #4, base `36dd1da`, G4 cleared). Phase 2 is built on branch
-   `feature/phase-2-implementation`: browser session/throttle reading path, nine remaining spot
-   workers, four support workers, all-new-condition CF-08 checkers, and named Phase 2 config params.
-   Draft deliverables are `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
+   (PR #4, base `36dd1da`, G4 cleared); Phase 2 is built and merged (PR #5, base `17bd4ef`, G1 cleared).
+   Phase 3 is built on branch `feature/phase-3-implementation`: login-gated dashboard with SSE, shared
+   state/event bus, notifier with retry/Discord fallback, full News Watch-Dog, Loss Guard and
+   end-to-end recorded replay. Draft deliverables are `specs/phase-0/feasibility_report.md` and
+   `specs/phase-0/discovery_report.md`.
 3. **Phase gate D5 — STOP (still open).** Live TradingView/Coinglass work (C1–C10), the Singapore
    region test, the NVIDIA measurement, and secret/session wiring need owner access; they are marked
    NOT VERIFIED or not run. Do not fabricate screenshots, findings or values. Runtime gates stay as
    build tasks: OI-18/Q-20 (B5), OI-19/Q-19 (D2, phase-4 A4/A5), NW-07 (phase-3 A7).
 4. **Phase gate G4 — CLEARED.** Owner merged PR #4 and approved proceeding to Phase 2.
-5. **Phase gate G1 (Phase 2) — STOP (new).** Phase 2 shadow workers and the reading path are
-   code-complete and recorded-fixture-tested, but indicator/chart extraction stays
-   `OPEN — not implemented` (no TradingView/Coinglass reading is fabricated) and the current unclosed
-   Insider Trend candle stays OPEN (C-16). Await the owner's Phase 2 review before Phase 3. All Phase 2
-   PROPOSED params stay default-disabled and flagged; no live data, key, cookie or session in the repo.
+5. **Phase gate G1 (Phase 2) — CLEARED.** Owner approved the Phase 2 result ("go ahead"); Phase 3
+   implementation is authorized and built.
+6. **Phase gate E5 (Phase 3) — STOP (new).** Phase 3 is code-complete and recorded-fixture-tested
+   (250 tests pass), but indicator/chart extraction stays `OPEN — not implemented` (no
+   TradingView/Coinglass reading is fabricated), the current unclosed Insider Trend candle stays OPEN
+   (C-16), and the DCA-2 1D RSI band stays `OPEN — not implemented` (E3 is never a validated buy).
+   AT-22/AT-13 stay flagged, not implemented. Present the replayed dashboard/Telegram result, the
+   flagged PROPOSED/OPEN items and the not-specified items to the owner; await approval before Phase 4.
+   All PROPOSED params stay default-disabled and flagged; no live data, key, cookie or session in the repo.
 
 ---
 
@@ -140,11 +151,11 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
-python3 -m pytest -q                                 # Phase 0 + Phase 1 + Phase 2 recorded-fixture tests
+python3 -m pytest -q                                 # Phase 0–3 recorded-fixture tests
 ```
 
-Last run (2026-11-20, after Phase 2 build): validator + all ten planning harnesses passed;
-`python3 -m pytest -q` → **180 passed**. No failures. Original Phase 1 compliance review found 11
+Last run (2026-11-20, after Phase 3 build): validator + all planning harnesses passed;
+`python3 -m pytest -q` → **250 passed**. No failures. Original Phase 1 compliance review found 11
 findings; all were resolved against the source-of-truth docs/schemas/skills:
 
 1. votes now carry the full proof (rule IDs, conditions, evidence, skill version) for replay (CF-07).
@@ -187,6 +198,11 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   `EXTRACTION_STATUS` OPEN), `src/nexora/support/` (liquidity, market context, exchange listing, risk
   sizing), nine new files in `src/nexora/workers/`, `src/nexora/orchestrator/recheck_phase2.py`
   (CF-08 checkers for the new condition names), `tests/test_phase2_*.py`.
+- Phase 3 implementation: `src/nexora/web/` (login + six SSE dashboard pages), `src/nexora/delivery/`
+  (event bus, SSE frames, shared DashboardState), `src/nexora/notifier/` (messages + app/Telegram/Discord
+  delivery with retry-once and fallback), `src/nexora/news/` (News Watch-Dog service),
+  `src/nexora/loss_guard/` (DCA checks, loss steps, cooldown), `src/nexora/replay/` (end-to-end
+  recorded replay), `tests/test_phase3_*.py`.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -244,3 +260,15 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   `PHASE2_WORKERS` and `ALL_METHOD_WORKERS` are the new catalogues; blind trade never votes (CF-10).
   180 recorded-fixture tests pass; validator and all planning harnesses pass. Indicator extraction and
   the unclosed Insider Trend candle (C-16) stay OPEN; AT-22/AT-13 stay flagged. Stop at phase gate G1.
+- 2026-11-20 — Owner cleared G1 ("go ahead"); built Phase 3 on `feature/phase-3-implementation`:
+  login-gated six-page dashboard with SSE (Q-21), shared event bus and DashboardState, notifier for all
+  six message types plus BT-05 step alerts with single retry (NR-27) and Discord fallback (NW-07),
+  full News Watch-Dog (L1/L2/L3, NR-26 timeout, owner-only L3 clear), Loss Guard (LG-01…LG-06, PA-06
+  7-point / PA-07 6-point DCA checks, NR-22 watch arrival, NR-24 cooldown, no futures sizing), and an
+  end-to-end recorded replay that fails closed on pause/no-model/stale/timed-out worker/news. Config
+  version bumped to `phase-3-delivery-and-loss-guard-1`; the four PROPOSED/OPEN display items stay
+  flagged (PR-09 display default-disabled; DCA-2 1D RSI band OPEN — not implemented; NW-03 clear rule
+  PROPOSED; no UI rule ID invented). 250 recorded-fixture tests pass; validator and all planning
+  harnesses pass. Indicator extraction, C-16 and the DCA-2 band stay OPEN; AT-22/AT-13 stay flagged.
+  Stop at phase gate E5 for owner review.
+| Phase 3 implementation (owner-authorized) | **G1 cleared; built; STOP at E5** | Login-gated six-page dashboard with SSE (Q-21), shared state/event bus, notifier for all six message types + BT-05 step alerts with retry-once (NR-27)/Discord fallback (NW-07), full News Watch-Dog (L1/L2/L3, NR-26 timeout, owner-only L3 clear), Loss Guard (LG-01…LG-06, PA-06/PA-07 DCA checks, NR-22 0.2% watch arrival, NR-24 24h cooldown, no futures sizing), end-to-end recorded replay; config version `phase-3-delivery-and-loss-guard-1` | `AT-09`…`AT-12`, `AT-14`, `AT-17`…`AT-21`, `AT-26`, `AT-28`…`AT-32`, `AT-43`, `AT-44` (AT-22/AT-13 flagged, not used; DCA-2 1D RSI band stays OPEN — not implemented) |
