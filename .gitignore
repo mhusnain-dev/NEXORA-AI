@@ -1,0 +1,22 @@
+# Python build/test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local state — never commit values or session files
+.env
+.env.*
+*.pem
+*.key
+session_state*.json
+storage_state*.json
+*.sqlite
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
