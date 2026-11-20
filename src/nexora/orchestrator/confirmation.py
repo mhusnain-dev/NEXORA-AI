@@ -162,7 +162,13 @@ class Confirmator:
         return keys
 
     def _spot_scalp_workers(self) -> tuple[str, ...]:
-        return ("method-hidden-bullish", "method-support-rsi", "method-engulfing-candle")
+        # All twelve spot methods; blind trade never votes (CF-10) and the two
+        # swing methods are counted only by CF-04 (CF-09).
+        return (
+            "method-hidden-bullish", "method-support-rsi", "method-engulfing-candle",
+            "method-price-action", "method-vi-smoothed-ha", "method-sentiment",
+            "method-gains", "method-consolidation", "method-order-block-trades",
+        )
 
     @staticmethod
     def _rank(votes: list[dict[str, Any]]) -> list[dict[str, Any]]:

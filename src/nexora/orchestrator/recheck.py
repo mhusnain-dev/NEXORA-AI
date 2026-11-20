@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from ..config import Config
+from .recheck_phase2 import PHASE2_CHECKERS
 
 Checker = Callable[[Any, Any, Config], bool]
 
@@ -123,6 +124,9 @@ CHECKERS: dict[str, Checker] = {
     "uptrend_timeframe_specified": _timeframe,
     "bullish_engulfing": _engulfing,
 }
+# Phase 2 spot conditions, plus an upgraded shared support check that accepts
+# both the Phase 1 zone shape and the Phase 2 point shape. CF-08, AT-08.
+CHECKERS.update(PHASE2_CHECKERS)
 
 
 def _config_required_subset(name: str, config: Config) -> dict[str, Any]:

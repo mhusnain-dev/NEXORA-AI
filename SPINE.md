@@ -1,6 +1,6 @@
 # SPINE — NEXORA planning repo resume point
 
-**Last updated:** 2026-11-20 (OpenCode session — Phase 1 core pipeline build). **Read this file first at the start of every session.**
+**Last updated:** 2026-11-20 (OpenCode session — Phase 2 remaining spot methods + support workers build). **Read this file first at the start of every session.**
 
 This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
 2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations and the Phase 1
@@ -62,6 +62,7 @@ Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning 
 | OI-21 (Q-33) investment-pair scan | Owner resolved | "Requirements of investments" = existing coin-hunting gate `CH-01`…`CH-06`; no criterion invented. Blind-trade scan emits a shortlist only — no derived price (`BT-02` unchanged), no vote (`CF-10` unchanged), no ladder/alert until five owner steps exist. New rule `BT-03` (APPROVED). Uses `skill-creator-pro` (verified) to embed the decision into the skill | `AT-41` |
 | OI-22 (Q-34) "never sleeps" monitor | Owner resolved | Always-on ladder-monitor worker (deployment property, not a trading rule); checks price steps only at each 15-minute UTC candle close via existing `SY-09`/`NR-01` cadence and closed candles. No new cadence, no unclosed-price polling, no change to `SY-11`/`NR-01`. New rule `BT-04` (APPROVED) | `AT-42` |
 | OI-23 (Q-35) Telegram step alerts | Owner resolved | One alert per step actually touched at the 15-minute UTC candle close (reconciles Q-34), sent to the existing shared `TELEGRAM_CHANNEL_ID` — no new field. New rule `BT-05` (APPROVED). Retry once (`telegram_send_retries` = 1, `NR-27`, owner-specified, no invented backoff), then Discord webhook fallback with a plain-English "Telegram delivery failed" note — new rule `NW-07` (APPROVED); only new field is env-var name `DISCORD_WEBHOOK_URL` in docs/07. Endpoint from official docs at implementation | `AT-43`, `AT-44` |
+| Phase 2 implementation (owner-authorized) | **G4 cleared, built; STOP at G1** | Browser session/reading path (page-data-first, session problems fail closed, extraction OPEN), nine remaining spot workers (price action, VI, sentiment, gains, blind trade, two swing, consolidation, order-block trades), four support workers (liquidity, market context, exchange listing, risk sizing), CF-08 checkers for all new conditions, named Phase 2 config params (PROPOSED flags default disabled) | `AT-02`, `AT-03`, `AT-07`, `AT-12`, `AT-14`, `AT-16`, `AT-23`, `AT-24`, `AT-25`, `AT-34`, `AT-36`, `AT-37` (AT-22/AT-13 flagged, not used) |
 
 Review notes are appended in `docs/11_traceability_matrix.md` (sixth through twelfth reviews).
 
@@ -107,18 +108,21 @@ measured or supplied by the owner.
 
 1. **No owner decision topic remains** (§4A is empty). The design pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
-2. Phase 0 implementation is built and merged (PR #3, base `3c6fc13`). Phase 1 core pipeline is built
-   on branch `feature/phase-1-implementation`: gates (coin hunting, News Watch-Dog), three method
-   workers, confirmation/dedupe/rank, shadow signal engine, CF-11 recommendation, validator and
-   orchestrator wiring, with recorded-fixture tests passing. Draft deliverables are
-   `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
+2. Phase 0 is built and merged (PR #3, base `3c6fc13`); Phase 1 core pipeline is built and merged
+   (PR #4, base `36dd1da`, G4 cleared). Phase 2 is built on branch
+   `feature/phase-2-implementation`: browser session/throttle reading path, nine remaining spot
+   workers, four support workers, all-new-condition CF-08 checkers, and named Phase 2 config params.
+   Draft deliverables are `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
 3. **Phase gate D5 — STOP (still open).** Live TradingView/Coinglass work (C1–C10), the Singapore
    region test, the NVIDIA measurement, and secret/session wiring need owner access; they are marked
    NOT VERIFIED or not run. Do not fabricate screenshots, findings or values. Runtime gates stay as
    build tasks: OI-18/Q-20 (B5), OI-19/Q-19 (D2, phase-4 A4/A5), NW-07 (phase-3 A7).
-4. **Phase gate G4 — STOP (new).** Phase 1 shadow pipeline is code-complete and fixture-tested, but
-   indicator extraction stays `OPEN — not implemented` (no TradingView readings are fabricated).
-   Await the owner's Phase 1 review before Phase 2 indicator integration.
+4. **Phase gate G4 — CLEARED.** Owner merged PR #4 and approved proceeding to Phase 2.
+5. **Phase gate G1 (Phase 2) — STOP (new).** Phase 2 shadow workers and the reading path are
+   code-complete and recorded-fixture-tested, but indicator/chart extraction stays
+   `OPEN — not implemented` (no TradingView/Coinglass reading is fabricated) and the current unclosed
+   Insider Trend candle stays OPEN (C-16). Await the owner's Phase 2 review before Phase 3. All Phase 2
+   PROPOSED params stay default-disabled and flagged; no live data, key, cookie or session in the repo.
 
 ---
 
@@ -136,12 +140,12 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
-python3 -m pytest -q                                 # Phase 0 + Phase 1 recorded-fixture tests
+python3 -m pytest -q                                 # Phase 0 + Phase 1 + Phase 2 recorded-fixture tests
 ```
 
-Last run (2026-11-20, after Phase 1 core pipeline build and compliance fixes): validator + all ten
-planning harnesses passed; `python3 -m pytest -q` → 88 passed. No failures. An independent compliance
-review found 11 findings; all were resolved against the source-of-truth docs/schemas/skills:
+Last run (2026-11-20, after Phase 2 build): validator + all ten planning harnesses passed;
+`python3 -m pytest -q` → **180 passed**. No failures. Original Phase 1 compliance review found 11
+findings; all were resolved against the source-of-truth docs/schemas/skills:
 
 1. votes now carry the full proof (rule IDs, conditions, evidence, skill version) for replay (CF-07).
 2. `valid_until` is copied from the worker-task `deadline`, not invented from the scan interval.
@@ -179,6 +183,10 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   (hidden bullish, support/RSI, engulfing), `src/nexora/orchestrator/` (confirmation, recheck, decision
   log, collection, scheduler, CF-11 recommendation), `src/nexora/signals/` (shadow engine, lifecycle),
   `src/nexora/storage/`, `src/nexora/schemas.py`, `src/nexora/validator.py`, `tests/test_phase1_*.py`.
+- Phase 2 implementation: `src/nexora/browser/reading.py` (page-data-first reading path,
+  `EXTRACTION_STATUS` OPEN), `src/nexora/support/` (liquidity, market context, exchange listing, risk
+  sizing), nine new files in `src/nexora/workers/`, `src/nexora/orchestrator/recheck_phase2.py`
+  (CF-08 checkers for the new condition names), `tests/test_phase2_*.py`.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -228,3 +236,11 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   parameter sets, AT-35 tolerance removal, R-12 leverage note, C-02 names in reasoning, CF-06 retry
   scope). 88 recorded-fixture tests pass; all planning harnesses pass. Indicator extraction stays
   OPEN; stop at gate G4 for owner review.
+- 2026-11-20 — Owner cleared G4 ("merged, go ahead"); built Phase 2 on `feature/phase-2-implementation`:
+  browser session/reading path (page-data-first, hurdles fail closed, extraction OPEN), nine remaining
+  spot workers, four support workers, CF-08 checkers for every new condition and an upgraded shared
+  support check, and named Phase 2 config params (PROPOSED flags default disabled, `sentiment_rsi_heatmap_max`
+  gives the book's RSI-25 one config home). `WORKERS` stays the Phase 1 three-worker catalogue;
+  `PHASE2_WORKERS` and `ALL_METHOD_WORKERS` are the new catalogues; blind trade never votes (CF-10).
+  180 recorded-fixture tests pass; validator and all planning harnesses pass. Indicator extraction and
+  the unclosed Insider Trend candle (C-16) stay OPEN; AT-22/AT-13 stay flagged. Stop at phase gate G1.

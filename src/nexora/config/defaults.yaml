@@ -9,7 +9,7 @@
 # docs/07 (environment variable names and intervals), docs/11 (rule IDs),
 # specs/phase-0/tasks.md (build tasks).
 
-config_version: "phase-1-core-pipeline-1"
+config_version: "phase-2-spot-methods-1"
 
 numeric_rules:
   NR-01:
@@ -342,6 +342,58 @@ parameters:
     value: null
     status: OPEN
     source: "Q-06 / OI-10 follow-up — exact 1D RSI band not supplied; not implemented"
+
+  # Phase 2 — remaining spot methods. Every PROPOSED value below is a named
+  # parameter with its documented default and owner-review flag; no PROPOSED
+  # behaviour is hard-coded as a rule. OPEN addresses stay null.
+  methods.scalp.consolidation.enabled:
+    value: disabled
+    status: PROPOSED
+    source: "Q-05 / OI-09 — proposed scalp voter; default disabled, owner review pending (skills/method-consolidation, CO-01)"
+  methods.scalp.order_block_trades.enabled:
+    value: disabled
+    status: PROPOSED
+    source: "Q-05 / OI-09 — proposed scalp voter; default disabled, owner review pending (skills/method-order-block-trades, OT-01)"
+  vi_transparent_body_ratio:
+    value: 0.10
+    status: PROPOSED
+    source: "VI-02 / NR-14 / docs/05 — PROPOSED threshold, default 0.10, owner review pending; never hard-coded in worker logic"
+  gains_price_action_timeframe:
+    value: "1h"
+    status: PROPOSED
+    source: "GA-07 / Q-14 part 1 — PROPOSED basic-price-action timeframe, default 1h, owner review pending"
+  futures_bullish_long:
+    value: true
+    status: PROPOSED
+    source: "FU-11 / support-market-context — Bullish zone MAY vote long in futures; named parameter flagged for owner review (Phase 5 uses it)"
+  insider_trend_candles:
+    value: 18
+    status: APPROVED
+    source: "IT-01 / docs/05 — latest 18 closed monthly candles; the unclosed current candle stays OPEN — not implemented (C-16)"
+  fear_greed_levels:
+    value:
+      extreme_fear_max: 24
+      fear_max: 49
+      neutral: 50
+      greed_max: 74
+    status: COURSE
+    source: "FG-01 / docs/05 — Extreme Fear 0-24, Fear 25-49, Neutral 50, Greed 51-74, Extreme Greed 75-100"
+  sentiment_rsi_heatmap_max:
+    value: 25
+    status: COURSE
+    source: "Book 5.4 Method 4 / SE-01 / docs/11 — Coinglass 1H RSI heatmap at or below 25; one config home for the book value so it is never inline in worker logic"
+  blind_trade_steps:
+    value: {}
+    status: APPROVED
+    source: "BT-02 — owner supplies exactly five positive, strictly decreasing prices per pair; no pair supplied yet, so an empty map fails closed. No step is generated (Q-15 / OI-07)."
+  blind_trade_lot_count:
+    value: 5
+    status: APPROVED
+    source: "BT-01 / C-09 — five purchases; the book title's 2000 is wrong, total is 1000"
+  blind_trade_lot_usd:
+    value: 200
+    status: APPROVED
+    source: "BT-01 / C-09 — 200 per lot, five lots, 1000 total (owner-approved amount)"
   hb_rsi_band_low:
     value: 25
     status: COURSE
