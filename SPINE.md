@@ -1,12 +1,12 @@
 # SPINE — NEXORA planning repo resume point
 
-**Last updated:** 2026-11-20 (OpenCode session — Phase 3 web app, notifier, News Watch-Dog, Loss Guard and end-to-end replay build). **Read this file first at the start of every session.**
+**Last updated:** 2026-11-20 (OpenCode session — Phase 4 Railway deployment preparation, runtime-gate tracking and shadow reports build). **Read this file first at the start of every session.**
 
 This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
 2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations, the Phase 1
-core pipeline, Phase 2 remaining spot methods and Phase 3 delivery/safety now live in `src/nexora/`
-with recorded-fixture tests in `tests/`; the planning docs remain the source of truth. There is still
-**no trade execution and no secret** in the repository.
+core pipeline, Phase 2 remaining spot methods, Phase 3 delivery/safety and the Phase 4 code-side
+deployment preparation now live in `src/nexora/` with recorded-fixture tests in `tests/`; the planning
+docs remain the source of truth. There is still **no trade execution and no secret** in the repository.
 Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning rules.
 
 ---
@@ -64,6 +64,8 @@ Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning 
 | OI-22 (Q-34) "never sleeps" monitor | Owner resolved | Always-on ladder-monitor worker (deployment property, not a trading rule); checks price steps only at each 15-minute UTC candle close via existing `SY-09`/`NR-01` cadence and closed candles. No new cadence, no unclosed-price polling, no change to `SY-11`/`NR-01`. New rule `BT-04` (APPROVED) | `AT-42` |
 | OI-23 (Q-35) Telegram step alerts | Owner resolved | One alert per step actually touched at the 15-minute UTC candle close (reconciles Q-34), sent to the existing shared `TELEGRAM_CHANNEL_ID` — no new field. New rule `BT-05` (APPROVED). Retry once (`telegram_send_retries` = 1, `NR-27`, owner-specified, no invented backoff), then Discord webhook fallback with a plain-English "Telegram delivery failed" note — new rule `NW-07` (APPROVED); only new field is env-var name `DISCORD_WEBHOOK_URL` in docs/07. Endpoint from official docs at implementation | `AT-43`, `AT-44` |
 | Phase 2 implementation (owner-authorized) | **G4 cleared, built; STOP at G1** | Browser session/reading path (page-data-first, session problems fail closed, extraction OPEN), nine remaining spot workers (price action, VI, sentiment, gains, blind trade, two swing, consolidation, order-block trades), four support workers (liquidity, market context, exchange listing, risk sizing), CF-08 checkers for all new conditions, named Phase 2 config params (PROPOSED flags default disabled) | `AT-02`, `AT-03`, `AT-07`, `AT-12`, `AT-14`, `AT-16`, `AT-23`, `AT-24`, `AT-25`, `AT-34`, `AT-36`, `AT-37` (AT-22/AT-13 flagged, not used) |
+| Phase 3 implementation (owner-authorized) | **E5 cleared; built** | Login-gated six-page dashboard with SSE, shared event bus, notifier with retry/Discord fallback, full News Watch-Dog, Loss Guard and end-to-end recorded replay; config version `phase-3-delivery-and-loss-guard-1` | `AT-09`…`AT-12`, `AT-14`, `AT-17`…`AT-21`, `AT-26`, `AT-28`…`AT-32`, `AT-43`, `AT-44` (AT-22/AT-13 flagged; DCA-2 band OPEN) |
+| Phase 4 implementation (owner-authorized, code-side) | **E5 cleared; built; STOP at F1** | Six-service Railway manifest (docs/07/Q-21, SSE), env-name-only handling, runtime-gate tracker with all live gates NOT RUN, `can_publish_live()` always False, per-method shadow report needing count **and** period, deployment report with no-secret-in-logs check. Config version `phase-4-railway-shadow-1` | `AT-26`…`AT-32`, `AT-35` via the existing engine/validator; new `tests/test_phase4_deployment.py` (12 tests). Live deploy/region/secrets/4-week run NOT RUN |
 
 Review notes are appended in `docs/11_traceability_matrix.md` (sixth through twelfth reviews).
 
@@ -118,8 +120,9 @@ measured or supplied by the owner.
    (PR #4, base `36dd1da`, G4 cleared); Phase 2 is built and merged (PR #5, base `17bd4ef`, G1 cleared).
    Phase 3 is built on branch `feature/phase-3-implementation`: login-gated dashboard with SSE, shared
    state/event bus, notifier with retry/Discord fallback, full News Watch-Dog, Loss Guard and
-   end-to-end recorded replay. Draft deliverables are `specs/phase-0/feasibility_report.md` and
-   `specs/phase-0/discovery_report.md`.
+   end-to-end recorded replay, built and merged (PR #6, E5 cleared). Phase 4 code-side deployment prep
+   is built on branch `feature/phase-4-deployment`. Draft deliverables are
+   `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
 3. **Phase gate D5 — STOP (still open).** Live TradingView/Coinglass work (C1–C10), the Singapore
    region test, the NVIDIA measurement, and secret/session wiring need owner access; they are marked
    NOT VERIFIED or not run. Do not fabricate screenshots, findings or values. Runtime gates stay as
@@ -132,8 +135,15 @@ measured or supplied by the owner.
    TradingView/Coinglass reading is fabricated), the current unclosed Insider Trend candle stays OPEN
    (C-16), and the DCA-2 1D RSI band stays `OPEN — not implemented` (E3 is never a validated buy).
    AT-22/AT-13 stay flagged, not implemented. Present the replayed dashboard/Telegram result, the
-   flagged PROPOSED/OPEN items and the not-specified items to the owner; await approval before Phase 4.
+   flagged PROPOSED/OPEN items and the not-specified items to the owner; owner cleared E5 ("go ahead").
    All PROPOSED params stay default-disabled and flagged; no live data, key, cookie or session in the repo.
+7. **Phase gate F1 (Phase 4) — STOP (new).** Phase 4 code-side deliverables are built and
+   recorded-fixture-tested (262 tests pass): six-service manifest, env-name-only handling, runtime-gate
+   tracker and plain-English shadow/deployment reports. Every genuinely live item — Railway deploy,
+   Singapore region test, real secrets/sessions, NVIDIA measurement and the 4-week 100-signal shadow run —
+   is `NOT RUN` and needs the owner's infrastructure; none was fabricated. No signal is published live.
+   Present the reports and flagged items to the owner; the owner decides pass levels. Do not advance to
+   Phase 5 or publish a live signal until the owner approves.
 
 ---
 
@@ -151,11 +161,11 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
-python3 -m pytest -q                                 # Phase 0–3 recorded-fixture tests
+python3 -m pytest -q                                 # Phase 0–4 recorded-fixture tests
 ```
 
-Last run (2026-11-20, after Phase 3 build): validator + all planning harnesses passed;
-`python3 -m pytest -q` → **250 passed**. No failures. Original Phase 1 compliance review found 11
+Last run (2026-11-20, after Phase 4 build): validator + all planning harnesses passed;
+`python3 -m pytest -q` → **262 passed**. No failures. Original Phase 1 compliance review found 11
 findings; all were resolved against the source-of-truth docs/schemas/skills:
 
 1. votes now carry the full proof (rule IDs, conditions, evidence, skill version) for replay (CF-07).
@@ -203,6 +213,10 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   delivery with retry-once and fallback), `src/nexora/news/` (News Watch-Dog service),
   `src/nexora/loss_guard/` (DCA checks, loss steps, cooldown), `src/nexora/replay/` (end-to-end
   recorded replay), `tests/test_phase3_*.py`.
+- Phase 4 implementation (code-side): `src/nexora/deployment/` (`services.py` six-service manifest,
+  `environment.py` names-only env handling, `readiness.py` runtime gates with every live item NOT RUN,
+  `reports.py` plain-English shadow/deployment reports), `tests/test_phase4_deployment.py`. No live
+  deploy, region test, secret or shadow run is performed in the repo.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -271,4 +285,14 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   PROPOSED; no UI rule ID invented). 250 recorded-fixture tests pass; validator and all planning
   harnesses pass. Indicator extraction, C-16 and the DCA-2 band stay OPEN; AT-22/AT-13 stay flagged.
   Stop at phase gate E5 for owner review.
-| Phase 3 implementation (owner-authorized) | **G1 cleared; built; STOP at E5** | Login-gated six-page dashboard with SSE (Q-21), shared state/event bus, notifier for all six message types + BT-05 step alerts with retry-once (NR-27)/Discord fallback (NW-07), full News Watch-Dog (L1/L2/L3, NR-26 timeout, owner-only L3 clear), Loss Guard (LG-01…LG-06, PA-06/PA-07 DCA checks, NR-22 0.2% watch arrival, NR-24 24h cooldown, no futures sizing), end-to-end recorded replay; config version `phase-3-delivery-and-loss-guard-1` | `AT-09`…`AT-12`, `AT-14`, `AT-17`…`AT-21`, `AT-26`, `AT-28`…`AT-32`, `AT-43`, `AT-44` (AT-22/AT-13 flagged, not used; DCA-2 1D RSI band stays OPEN — not implemented) |
+- 2026-11-20 — Owner cleared E5 ("go ahead"); built the Phase 4 **code-side** deliverables on
+  `feature/phase-4-deployment`: six-service Railway manifest from `docs/07` (Q-21, SSE, no
+  trading-action service), environment-variable **names only** handling, a runtime-gate tracker with
+  every live gate `NOT RUN`, `can_publish_live()` always False, a per-method shadow report requiring
+  both the signal count and the minimum period (AT-27) with no win-rate or profit promise, and a
+  deployment report with an AT-30 no-secret-in-logs check. Config version bumped to
+  `phase-4-railway-shadow-1` with the topology recorded as APPROVED/PROPOSED named params. 262
+  recorded-fixture tests pass; validator and all planning harnesses pass. Railway deployment, the
+  Singapore region test, real secrets/sessions, NVIDIA measurement and the 4-week shadow run are
+  owner-supplied runtime gates and were NOT RUN — no result was fabricated. Indicator extraction,
+  C-16, the DCA-2 band and the NW-03 clear rule stay flagged; AT-22/AT-13 stay flagged. Stop at F1.
