@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "signal.schema.json",
+  "title": "Signal",
+  "type": "object",
+  "required": ["signal_id", "created_at", "expires_at", "pair", "market", "direction", "style", "exchanges", "entries", "votes", "gates", "status", "disclaimer"],
+  "properties": {
+    "signal_id": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "pair": {"type": "string", "pattern": "^[A-Z0-9]+USDT$"},
+    "market": {"enum": ["spot", "futures"]},
+    "direction": {"enum": ["long", "short"]},
+    "style": {"enum": ["scalp", "swing"]},
+    "exchanges": {
+      "type": "array",
+      "description": "Ordered. Binance first when listed, then Bybit, Bitget, OKX.",
+      "minItems": 1,
+      "items": {"type": "object", "required": ["name", "symbol"], "properties": {"name": {"type": "string"}, "symbol": {"type": "string"}}}
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["label", "price", "size_pct", "kind", "take_profits"],
+        "properties": {
+          "label": {"enum": ["E1", "E2", "E3"]},
+          "price": {"type": "number"},
+          "size_pct": {"type": "number", "description": "Percent of planned capital, never dollars"},
+          "kind": {"enum": ["trigger", "watch"], "description": "watch = re-checked live when price arrives; the system then sends 'buy now' or 'skip'"},
+          "watch_conditions": {"type": "array", "items": {"type": "string"}},
+          "take_profits": {
+            "type": "array",
+            "minItems": 3,
+            "items": {"type": "object", "required": ["label", "price"], "properties": {"label": {"type": "string"}, "price": {"type": "number"}, "pct": {"type": "number"}, "r_multiple": {"type": "number"}, "close_pct": {"type": "number"}}}
+          }
+        }
+      }
+    },
+    "average_take_profits": {"type": "array", "description": "Shown after a DCA fill, measured from the weighted average price", "items": {"type": "object"}},
+    "stop_loss": {"type": "object", "required": ["price"], "properties": {"price": {"type": "number"}, "rule": {"type": "string"}}},
+    "futures": {
+      "type": "object",
+      "properties": {
+        "risk_pct": {"type": "number", "maximum": 5},
+        "leverage": {"type": "number", "maximum": 20},
+        "liquidation_price": {"type": "number"},
+        "margin_mode": {"const": "isolated"},
+        "stop_after_tp1": {"const": "break_even"}
+      }
+    },
+    "votes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"type": "object", "required": ["worker", "vote_id"], "properties": {"worker": {"type": "string"}, "vote_id": {"type": "string"}, "summary": {"type": "string"}}}
+    },
+    "gates": {
+      "type": "object",
+      "required": ["coin_hunting", "news"],
+      "properties": {"coin_hunting": {"const": "pass"}, "news": {"type": "object", "properties": {"coin_level": {"type": "integer"}, "market_level": {"type": "integer"}}}}
+    },
+    "fallback_used": {"type": "array", "items": {"type": "string"}, "description": "e.g. technical summary calculated from Binance data"},
+    "status": {"enum": ["candidate", "voting", "confirmed", "published", "active", "watching_dca", "closed", "withdrawn", "expired", "blocked_by_news"]},
+    "outcome": {"type": "object"},
+    "disclaimer": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"market": {"const": "futures"}}}, "then": {"required": ["stop_loss", "futures"]}}
+  ]
+}

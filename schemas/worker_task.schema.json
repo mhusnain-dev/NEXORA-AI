@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worker_task.schema.json",
+  "title": "WorkerTask",
+  "description": "Message from the orchestrator to a worker. Workers answer with a Vote (method workers) or a typed result (gate and support workers).",
+  "type": "object",
+  "required": ["task_id", "scan_id", "worker", "pair", "market", "as_of", "deadline", "caution_mode"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "scan_id": {"type": "string"},
+    "worker": {"type": "string"},
+    "pair": {"type": "string"},
+    "market": {"enum": ["spot", "futures"]},
+    "as_of": {"type": "string", "format": "date-time", "description": "Candle-close time the data must be evaluated at"},
+    "params": {"type": "object"},
+    "deadline": {"type": "string", "format": "date-time"},
+    "caution_mode": {"enum": ["normal", "level_1_watch", "level_2_coin_blocked", "level_3_paused"]}
+  }
+}
