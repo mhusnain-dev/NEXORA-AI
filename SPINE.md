@@ -1,12 +1,12 @@
 # SPINE — NEXORA planning repo resume point
 
-**Last updated:** 2026-11-20 (OpenCode session). **Read this file first at the start of every session.**
+**Last updated:** 2026-11-20 (OpenCode session — Phase 1 core pipeline build). **Read this file first at the start of every session.**
 
 This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
-2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundation code now lives
-in `src/nexora/` with recorded-fixture tests in `tests/`; the planning docs remain the source of
-truth. There is still **no trade execution and no secret** in the repository. Throw-away planning
-harnesses live in `/tmp/opencode/`; they only test planning rules.
+2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations and the Phase 1
+core pipeline now live in `src/nexora/` with recorded-fixture tests in `tests/`; the planning docs
+remain the source of truth. There is still **no trade execution and no secret** in the repository.
+Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning rules.
 
 ---
 
@@ -98,6 +98,8 @@ measured or supplied by the owner.
 - `C-01`, `C-12`…`C-16` recorded in the docs; `AT-22` and `AT-13` stay flagged and are **not** used as
   passing tests (no independent indicator engine, no arbitrary tolerance).
 - PROPOSED parameters kept flagged, not promoted: FU-04, FU-05, FU-06, FU-09, NR-15, GA-07, SE-04.
+- `R-12`: the skill's leverage-derivation step needs an account value that Q-18 forbids; Phase 1
+  uses the named `futures_leverage` default and the approved cap. Derivation stays **not implemented**.
 
 ---
 
@@ -105,14 +107,18 @@ measured or supplied by the owner.
 
 1. **No owner decision topic remains** (§4A is empty). The design pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
-2. Phase 0 implementation is built on branch `feature/phase-0-implementation`: tasks A1–A4, B1–B4 and
-   the B5 mechanism are code-complete, with 32 fixture-only tests passing. Draft deliverables are
+2. Phase 0 implementation is built and merged (PR #3, base `3c6fc13`). Phase 1 core pipeline is built
+   on branch `feature/phase-1-implementation`: gates (coin hunting, News Watch-Dog), three method
+   workers, confirmation/dedupe/rank, shadow signal engine, CF-11 recommendation, validator and
+   orchestrator wiring, with recorded-fixture tests passing. Draft deliverables are
    `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
-3. **Phase gate D5 — STOP.** Live TradingView/Coinglass work (C1–C10), the Singapore region test,
-   the NVIDIA measurement, and secret/session wiring need owner access; they are marked NOT VERIFIED
-   or not run. Do not fabricate screenshots, findings or values. The owner reviews the feasibility
-   report against `specs/phase-0/spec.md` before indicator integration or the next phase. Runtime
-   gates stay as build tasks: OI-18/Q-20 (B5), OI-19/Q-19 (D2, phase-4 A4/A5), NW-07 (phase-3 A7).
+3. **Phase gate D5 — STOP (still open).** Live TradingView/Coinglass work (C1–C10), the Singapore
+   region test, the NVIDIA measurement, and secret/session wiring need owner access; they are marked
+   NOT VERIFIED or not run. Do not fabricate screenshots, findings or values. Runtime gates stay as
+   build tasks: OI-18/Q-20 (B5), OI-19/Q-19 (D2, phase-4 A4/A5), NW-07 (phase-3 A7).
+4. **Phase gate G4 — STOP (new).** Phase 1 shadow pipeline is code-complete and fixture-tested, but
+   indicator extraction stays `OPEN — not implemented` (no TradingView readings are fabricated).
+   Await the owner's Phase 1 review before Phase 2 indicator integration.
 
 ---
 
@@ -130,11 +136,28 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
-python3 -m pytest -q                                 # Phase 0 implementation (27 recorded-fixture tests)
+python3 -m pytest -q                                 # Phase 0 + Phase 1 recorded-fixture tests
 ```
 
-Last run (2026-11-20, after independent review fixes): validator + all eight planning harnesses
-passed; `python3 -m pytest -q` → 32 passed. No failures.
+Last run (2026-11-20, after Phase 1 core pipeline build and compliance fixes): validator + all ten
+planning harnesses passed; `python3 -m pytest -q` → 88 passed. No failures. An independent compliance
+review found 11 findings; all were resolved against the source-of-truth docs/schemas/skills:
+
+1. votes now carry the full proof (rule IDs, conditions, evidence, skill version) for replay (CF-07).
+2. `valid_until` is copied from the worker-task `deadline`, not invented from the scan interval.
+3. `confirm()` requires fresh release-time readings; missing readings fail closed (AT-05).
+4. CF-08 re-check verifies config-owned thresholds, so a vote cannot carry its own looser values.
+5. Level 2 news timeout restarts on any later related headline, at any level (NR-26).
+6. Level 2 marking transitions open signals to `blocked_by_news` (AT-09).
+7. Validator parameter set uses config version + skill versions + config values, not `default` (F5).
+8. Removed the inline price tolerance; an equal-to-entry take profit is not reported (AT-35).
+9. Futures leverage uses the named PROPOSED default and approved cap; account-based derivation is
+   `not implemented` and logged as R-12 (no formula invented).
+10. C-02 course/standard names stay in `reasoning` (the vote schema has no `notes` field).
+11. A documented no-vote (disabled worker / OPEN reading) is fail-closed and not retried; only a
+    failed or timed-out worker is retried once (CF-06).
+
+AT-22 and AT-13 stay flagged, not implemented. Indicator extraction stays OPEN; no live signal in Phase 1.
 
 Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
 add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
@@ -152,6 +175,10 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
 - Deployment and secrets: `docs/07` (names only).
 - Phase 0 implementation: `src/nexora/` (config, logging, data, harness, selftest, browser), `tests/`
   (recorded fixtures only), `pyproject.toml`, `specs/phase-0/{feasibility_report,discovery_report}.md`.
+- Phase 1 implementation: `src/nexora/gates/` (coin hunting, News Watch-Dog), `src/nexora/workers/`
+  (hidden bullish, support/RSI, engulfing), `src/nexora/orchestrator/` (confirmation, recheck, decision
+  log, collection, scheduler, CF-11 recommendation), `src/nexora/signals/` (shadow engine, lifecycle),
+  `src/nexora/storage/`, `src/nexora/schemas.py`, `src/nexora/validator.py`, `tests/test_phase1_*.py`.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -191,3 +218,13 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   signals on vision (SKILL.md step 6/8); NR-15's PROPOSED bearish RSI values moved out of approved
   numeric rules into named PROPOSED parameters; throttle built from config; fixed klines provenance;
   documented the A4 full rule-test gap. 32 tests pass.
+- 2026-11-20 — Owner merged PR #3; built Phase 1 core pipeline on `feature/phase-1-implementation`:
+  gates, three method workers, confirmation (manual pause AT-32, release-time truth AT-05, code
+  re-check), 15-minute UTC scheduler, shadow signal engine, CF-11 recommendation, validator and plain
+  decision log. Config version bumped to `phase-1-core-pipeline-1`; futures parameters named to the
+  skills (`futures_tp_close_pct`). An independent compliance review found 11 findings; all resolved
+  against the source-of-truth docs/schemas/skills (vote proof, deadline-based vote lifetime,
+  fail-closed release check, config-owned CF-08 re-check, NR-26 timeout, AT-09 news marking, F5
+  parameter sets, AT-35 tolerance removal, R-12 leverage note, C-02 names in reasoning, CF-06 retry
+  scope). 88 recorded-fixture tests pass; all planning harnesses pass. Indicator extraction stays
+  OPEN; stop at gate G4 for owner review.

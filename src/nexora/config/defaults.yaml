@@ -9,7 +9,7 @@
 # docs/07 (environment variable names and intervals), docs/11 (rule IDs),
 # specs/phase-0/tasks.md (build tasks).
 
-config_version: "phase-0-foundations-1"
+config_version: "phase-1-core-pipeline-1"
 
 numeric_rules:
   NR-01:
@@ -323,6 +323,125 @@ parameters:
     value: scan
     status: APPROVED
     source: "docs/06 FU-10"
+
+  # Phase 1 — core pipeline. Sources are the owner decisions and skills; every
+  # PROPOSED value below is a named parameter flagged for review, never a rule.
+  methods.scalp.support_rsi.enabled:
+    value: disabled
+    status: PROPOSED
+    source: "Q-05 / OI-09 — proposed scalp voter; default disabled, owner review pending (skills/method-support-rsi)"
+  methods.scalp.engulfing.enabled:
+    value: disabled
+    status: PROPOSED
+    source: "Q-05 / OI-09 — proposed scalp voter; default disabled, owner review pending (skills/method-engulfing-candle)"
+  method.engulfing.uptrend_timeframe:
+    value: null
+    status: OPEN
+    source: "docs/03 EN-01 — uptrend timeframe not named in the book; not implemented, owner to supply"
+  method.hidden_bullish.e3_1d_rsi_band:
+    value: null
+    status: OPEN
+    source: "Q-06 / OI-10 follow-up — exact 1D RSI band not supplied; not implemented"
+  hb_rsi_band_low:
+    value: 25
+    status: COURSE
+    source: "NR-15 / docs/05 (hidden bullish course condition), study book 5.4 Cautions 12; owner Q-06 part 2 — RSI 25 at both pivot lows"
+  hb_rsi_band_high:
+    value: 40
+    status: COURSE
+    source: "NR-15 / docs/05 (hidden bullish course condition), study book 5.4 Cautions 12; owner Q-06 part 2 — RSI 40 at both pivot lows"
+  support_rsi_shift_band_low:
+    value: 45
+    status: COURSE
+    source: "NR-08 / SR-01 course condition, study book 5.1 — RSI 45 on support shifts to the 4H chart"
+  support_rsi_shift_band_high:
+    value: 50
+    status: COURSE
+    source: "NR-08 / SR-01 course condition, study book 5.1 — RSI 50 on support shifts to the 4H chart"
+  exchange_priority:
+    value: [Binance, Bybit, Bitget, OKX]
+    status: APPROVED
+    source: "PR-10 / Q-23 — exact exchange order; only exchanges where the pair really trades"
+  spot_entry_sizes_pct:
+    value: [30, 30, 40]
+    status: COURSE
+    source: "PR-05 — E1/E2/E3 sizes 30/30/40 percent of planned capital (study book)"
+  scalp_take_profit_pcts:
+    value: [1, 2, 3]
+    status: APPROVED
+    source: "PR-06 — approved scalp take profits 1/2/3 percent"
+  swing_take_profit_pcts:
+    value: [8, 9, 10]
+    status: APPROVED
+    source: "PR-07 — approved swing take profits 8/9/10 percent"
+  signal_disclaimer:
+    value: "Information only. This is not financial advice. Crypto trading can lose most or all of the capital committed. Signals only: no order is placed and no profit is promised or implied."
+    status: PROPOSED
+    source: "SY-07 (docs/11 PROPOSED, non-negotiable mission rule in AGENTS.md) — plain English, no profit promise"
+  manual_pause:
+    value: false
+    status: APPROVED
+    source: "AT-32 — owner-controlled pause; no new signal while on"
+  news_dedupe_fields:
+    value: [headline, url]
+    status: APPROVED
+    source: "NW-01 step 4 — the same headline or link creates no second alert"
+  futures_risk_pct:
+    value: 1
+    status: PROPOSED
+    source: "FU-02 — risk per trade in percent, default 1, never above 5 (NR-23 stop cap removed; 5 is risk only). Q-29 accepted as a named parameter."
+  futures_risk_cap_pct:
+    value: 5
+    status: APPROVED
+    source: "FU-02 — risk per trade never above 5 percent (NR-23 stop-distance cap removed; this is risk, not stop distance)"
+  futures_leverage:
+    value: 5
+    status: PROPOSED
+    source: "FU-03 — default leverage 5 (the skill calls this leverage_cap=5); never above 20. Q-29 named parameter."
+  futures_leverage_cap:
+    value: 20
+    status: APPROVED
+    source: "FU-03 — absolute leverage maximum 20 (schema and AT-15)"
+  futures_liquidation_stop_multiple:
+    value: 2
+    status: PROPOSED
+    source: "FU-04 — flagged liquidation-distance estimate when exact data is UNVERIFIED"
+  futures_entry_sizes_pct:
+    value: [50, 30, 20]
+    status: PROPOSED
+    source: "FU-05 — futures entry sizes; flagged for owner review (Q-29)"
+  futures_take_profit_r_multiples:
+    value: [1, 2, 3]
+    status: PROPOSED
+    source: "FU-06 — futures take profits at 1R/2R/3R; flagged for owner review (Q-29)"
+  futures_tp_close_pct:
+    value: [40, 30, 30]
+    status: PROPOSED
+    source: "FU-06 — futures close percentages at TP1/TP2/TP3; named futures_tp_close_pct in the skills (Q-29)"
+  evidence_target_spot_scalp_signals:
+    value: 100
+    status: APPROVED
+    source: "SY-06 / Q-07 — spot scalp evidence target: 100 completed signals"
+  evidence_target_spot_scalp_weeks:
+    value: 4
+    status: APPROVED
+    source: "SY-06 / Q-07 — spot scalp evidence target: 4 weeks"
+  evidence_target_futures_signals:
+    value: 100
+    status: APPROVED
+    source: "SY-06 / Q-07 — futures evidence target: 100 completed signals"
+  evidence_target_futures_weeks:
+    value: 4
+    status: APPROVED
+    source: "SY-06 / Q-07 — futures evidence target: 4 weeks"
+  evidence_target_spot_swing_signals:
+    value: 50
+    status: APPROVED
+    source: "SY-06 / Q-07 — spot swing evidence target: 50 completed signals"
+  evidence_target_spot_swing_weeks:
+    value: 12
+    status: APPROVED
+    source: "SY-06 / Q-07 — spot swing evidence target: 12 weeks"
 
   # Secret names only — values are environment variables (docs/07).
   secret_env_names:

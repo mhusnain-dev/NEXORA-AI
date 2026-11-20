@@ -1,10 +1,11 @@
 [project]
 name = "nexora"
-version = "0.1.0"
-description = "NEXORA Phase 0 implementation: foundations, data layer, replay harness and model self-test"
+version = "0.2.0"
+description = "NEXORA Phase 0 foundations and Phase 1 core pipeline (signals only, shadow mode)"
 requires-python = ">=3.11"
 dependencies = [
   "PyYAML>=6",
+  "jsonschema>=4",
 ]
 
 [project.optional-dependencies]

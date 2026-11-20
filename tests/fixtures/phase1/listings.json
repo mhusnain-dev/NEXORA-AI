@@ -1,0 +1,6 @@
+{
+  "BTCUSDT": {"Binance": "BTCUSDT", "Bybit": "BTCUSDT", "Bitget": "BTCUSDT", "OKX": "BTC-USDT"},
+  "ETHUSDT": {"Binance": "ETHUSDT"},
+  "SWINGUSDT": {"Binance": "SWINGUSDT", "Bybit": "SWINGUSDT"},
+  "FUTUSDT": {"Binance": "FUTUSDT", "Bybit": "FUTUSDT"}
+}

@@ -86,7 +86,7 @@ description: Build and track a NEXORA signal from confirmed votes into a schemas
 - RESOLVED (Q-17 / OI-14 part 2): NR-23 maximum stop distance of 5% was REMOVED. Record the stop supplied by risk sizing; do not enforce any stop-distance cap. The 5% is risk per trade only (FU-02). [AT-39]
 - RESOLVED (Q-17 / OI-14 part 3): exact liquidation price from official Binance maintenance-margin tier data (FU-10, AT-38). When the source is UNVERIFIED, use the flagged PROPOSED 2x estimate; never present it as exact.
 - OPEN — not implemented: indicator-extraction method from TradingView/Coinglass (Q-10, Phase 0 feasibility). No independent indicator engine here.
-- RESOLVED (Q-18/OI-15): signals show risk and size as percentages only; the skill consumes `risk_pct` from config and emits no dollar account value.
+- RESOLVED (Q-18/OI-15): signals show risk and size as percentages only; the skill consumes `risk_pct` from config and emits no dollar account value. The account-based leverage derivation in step 8 is therefore **not implemented** (logged as `docs/10` R-12); Phase 1 emits the named `futures_leverage` default and enforces the approved cap. No formula is invented.
 - RESOLVED (Q-23/OI-17): exchange order is Binance, then Bybit, Bitget, OKX, held as a named list.
 - Other futures parameters (Q-29: FU-04, FU-05, FU-06, FU-09): reviewed and accepted as named configurable PROPOSED defaults, still flagged for review. Not OPEN.
 - Traceability note: PR-11/NR-17 spot expiry 2 candles is APPROVED (Q-22) with test AT-33; `docs/11` has been updated.

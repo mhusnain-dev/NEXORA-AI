@@ -1,0 +1,23 @@
+[
+  {
+    "headline": "Major exchange reports a security incident",
+    "provider": "TradingView",
+    "url": "https://example.invalid/news/1",
+    "coins": ["BTC"],
+    "published_at": "2026-11-20T00:15:00+00:00"
+  },
+  {
+    "headline": "Major exchange reports a security incident",
+    "provider": "TradingView",
+    "url": "https://example.invalid/news/1",
+    "coins": ["BTC"],
+    "published_at": "2026-11-20T00:15:00+00:00"
+  },
+  {
+    "headline": "Regulator announces new crypto rules",
+    "provider": "TradingView",
+    "url": "https://example.invalid/news/2",
+    "coins": [],
+    "published_at": "2026-11-20T00:20:00+00:00"
+  }
+]
