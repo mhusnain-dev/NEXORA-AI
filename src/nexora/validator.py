@@ -25,7 +25,9 @@ _PARAMETER_KEYS = (
     "vi_transparent_body_ratio", "gains_price_action_timeframe", "sentiment_rsi_heatmap_max",
     "at_level_pct", "rsi_entry", "support_rsi_shift_band_low", "support_rsi_shift_band_high",
     "spot_entry_sizes_pct", "scalp_take_profit_pcts", "swing_take_profit_pcts",
-    "signal_expiry_candles",
+    "signal_expiry_candles", "level3_popup_sound", "dca_check_4h_points",
+    "dca_check_1d_points", "loss_guard_watch_pct", "loss_guard_dca_pct",
+    "loss_guard_weighted_average_display",
 )
 
 

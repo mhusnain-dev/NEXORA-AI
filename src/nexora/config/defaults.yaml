@@ -9,7 +9,7 @@
 # docs/07 (environment variable names and intervals), docs/11 (rule IDs),
 # specs/phase-0/tasks.md (build tasks).
 
-config_version: "phase-2-spot-methods-1"
+config_version: "phase-3-delivery-and-loss-guard-1"
 
 numeric_rules:
   NR-01:
@@ -382,6 +382,32 @@ parameters:
     value: 25
     status: COURSE
     source: "Book 5.4 Method 4 / SE-01 / docs/11 — Coinglass 1H RSI heatmap at or below 25; one config home for the book value so it is never inline in worker logic"
+  # Phase 3 — delivery, News Watch-Dog and Loss Guard. Every new value has a
+  # source and a status; PROPOSED display options stay default-disabled.
+  level3_popup_sound:
+    value: true
+    status: APPROVED
+    source: "OI-20 / Q-24 / NW-06 — Level 3 pop-up with sound is approved; named flag, default on (not a review flag)"
+  dca_check_4h_points:
+    value: 7
+    status: COURSE
+    source: "PA-06 / specs/phase-3/tasks.md D2, D5 — seven-point DCA check on the 4H chart"
+  dca_check_1d_points:
+    value: 6
+    status: COURSE
+    source: "PA-07 / specs/phase-3/tasks.md D2, D5 — six-point DCA check on the 1D chart"
+  loss_guard_watch_pct:
+    value: 1
+    status: COURSE
+    source: "LG-01 / specs/phase-3/tasks.md D1 — spot down 1 per cent re-checks setup and news"
+  loss_guard_dca_pct:
+    value: 3
+    status: COURSE
+    source: "LG-02 / specs/phase-3/tasks.md D2 — spot down 3 per cent runs the DCA checks"
+  loss_guard_weighted_average_display:
+    value: disabled
+    status: PROPOSED
+    source: "PR-09 — weighted-average calculation is COURSE (LG-03), showing the derived take profits is PROPOSED; default disabled, owner review pending"
   blind_trade_steps:
     value: {}
     status: APPROVED
