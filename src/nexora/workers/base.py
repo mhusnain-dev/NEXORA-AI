@@ -16,8 +16,32 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+from ..browser import SessionProblem
 from ..config import Config
 from ..schemas import validate
+
+
+def require_readable(readings: dict[str, Any]) -> None:
+    """Fail closed when a recorded page raised a session problem.
+
+    Workers never bypass a login wall, verification request, captcha or block.
+    A dependent worker stops voting instead of substituting a value.
+    [SY-03, NW-05, AT-12]
+    """
+    problem = readings.get("session_problem")
+    if problem:
+        site = str(readings.get("session_site", "page"))
+        reason = str(readings.get("session_reason", "session problem"))
+        raise SessionProblem(site, reason)
+
+
+def info_evidence(name: str, detail: Any) -> dict[str, str]:
+    """Record a book target or condition as information only (Q-05, C-02).
+
+    The vote schema has no free-form notes field, so schema-compatible evidence
+    is used; the same text is repeated in ``reasoning`` for plain-English output.
+    """
+    return {"type": f"information_only:{name}", "ref": str(detail)}
 
 
 def condition(
@@ -54,6 +78,8 @@ def build_vote(
     invalidation: dict[str, Any] | None = None,
     evidence: list[dict[str, str]] | None = None,
     verdict: str = "none",
+    style: str = "scalp",
+    direction: str = "long",
 ) -> dict[str, Any]:
     """Build and schema-validate a vote, or raise on an invalid object."""
     as_of = datetime.fromisoformat(str(task["as_of"]).replace("Z", "+00:00"))
@@ -75,8 +101,8 @@ def build_vote(
         "skill_version": config.version,
         "pair": task["pair"],
         "market": task["market"],
-        "direction": "long",
-        "style": "scalp",
+        "direction": direction,
+        "style": style,
         "timeframes": timeframes,
         "verdict": verdict,
         "conditions": conditions,

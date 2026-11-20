@@ -20,7 +20,9 @@ from .storage.stores import MemoryStore
 _PARAMETER_KEYS = (
     "hb_rsi_band_low", "hb_rsi_band_high",
     "methods.scalp.support_rsi.enabled", "methods.scalp.engulfing.enabled",
+    "methods.scalp.consolidation.enabled", "methods.scalp.order_block_trades.enabled",
     "method.engulfing.uptrend_timeframe", "method.hidden_bullish.e3_1d_rsi_band",
+    "vi_transparent_body_ratio", "gains_price_action_timeframe", "sentiment_rsi_heatmap_max",
     "at_level_pct", "rsi_entry", "support_rsi_shift_band_low", "support_rsi_shift_band_high",
     "spot_entry_sizes_pct", "scalp_take_profit_pcts", "swing_take_profit_pcts",
     "signal_expiry_candles",

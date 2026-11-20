@@ -1,10 +1,10 @@
-# NEXORA AI — planning repo, Phase 0 and Phase 1 implementation
+# NEXORA AI — planning repo, Phases 0–2 implementation
 
 This repository began as a **planning repo**: specifications, 28 skills, a roadmap, questions,
 schemas and traceability docs. On 2026-11-20 the owner authorised an implementation pass. Phase 0
-foundations and the Phase 1 core pipeline now live in `src/nexora/` with recorded-fixture tests in
-`tests/`; the planning docs remain the source of truth. There is still **no trade execution and no
-secret** in the repository.
+foundations, the Phase 1 core pipeline and the Phase 2 remaining spot methods now live in
+`src/nexora/` with recorded-fixture tests in `tests/`; the planning docs remain the source of truth.
+There is still **no trade execution and no secret** in the repository.
 
 ## What this project is
 
@@ -30,9 +30,11 @@ withdraws funds.
 
 Read `SPINE.md` first, then `AGENTS.md`. `SPINE.md` records what is done, what is open and the exact
 next step. All owner decision questions are resolved. Phase 0 foundations and the Phase 1 core
-pipeline are built; the remaining live work still needs owner access (TradingView/Coinglass
-feasibility, Singapore region test, NVIDIA measurement and secret/session wiring). Run
-`python3 -m pytest -q` for the recorded-fixture implementation tests.
+pipeline and the Phase 2 spot workers are built (180 recorded-fixture tests pass). Indicator/chart
+extraction stays `OPEN — not implemented` pending the owner-reviewed Phase 0 deliverable; the
+remaining live work still needs owner access (TradingView/Coinglass feasibility, Singapore region
+test, NVIDIA measurement and secret/session wiring). Run `python3 -m pytest -q` for the
+recorded-fixture implementation tests. Phase 2 waits at gate G1 for owner review.
 
 ## Layout
 
