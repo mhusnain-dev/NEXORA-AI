@@ -32,6 +32,13 @@ tasks describe the work to be built in the implementation pass.
 - [ ] B4. `llm-model-selftest`: list models from the NVIDIA key, test chat/tool-call/image input,
   save result and measured rate limit, recommend a model per role, never print the key. Test: AT-29,
   AT-30; no model → no signal. [SY-10, AT-29, AT-30, OI-18]
+- [ ] B5. Runtime gate OI-18 / Q-20 (measurement, not a decision — do not re-ask, no value is
+  pre-decided): with the owner's NVIDIA key supplied as an env var at deployment, run `llm-model-selftest`
+  **at first start and daily**, record the real measured rate limit with its timestamp and the actual
+  usable models, and size the job queues from that measured value. Do not substitute the documented
+  30–40 requests/minute report. The self-test mechanism is APPROVED (D03, Q-20); its parameters
+  (`selftest_interval_hours` = 24) stay named configurable values. No valid model → no signal. Test:
+  AT-29, AT-30; a recorded run stores a measurement, never a key. [OI-18, Q-20, SY-10, AT-29, AT-30]
 
 ## C. TradingView feasibility investigation
 
@@ -72,5 +79,8 @@ tasks describe the work to be built in the implementation pass.
 
 - Any indicator agent, independent indicator engine, arbitrary tolerance, or silent substitution
   of a calculated value [C-13, C-14].
-- OPEN items: OI-16 (partly resolved: Playwright is the tool; extraction method still OPEN), OI-18,
-  OI-19. OI-11 is resolved (Q-22). `AT-22` and `AT-13` are flagged, not implemented.
+- Runtime gates, not decisions (tracked, executed with owner-supplied values at the stated phase):
+  OI-18 / Q-20 (measurement via task B5) and OI-19 / Q-19 (region test + secrets, Phase 0/4). Do not
+  pre-decide or invent their values.
+- OPEN item: OI-16 (partly resolved: Playwright is the tool; extraction method still OPEN). OI-11 is
+  resolved (Q-22). `AT-22` and `AT-13` are flagged, not implemented.

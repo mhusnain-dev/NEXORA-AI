@@ -15,14 +15,26 @@ owner's approval at the phase gate.
   The UI never decides confirmation; it shows only signals passed by the engine. Test:
   a fixture signal appears without a manual refresh. [SY-05, SY-07; AT-31]
 - [ ] A3. Wire `support-notifier` to send the six message types (new signal, DCA result, news alert,
-  withdrawn signal, session expired, system error) to Telegram and the app. Bot is channel admin.
-  Test: recorded run emits each type. [NW-04, NW-05, Q-21]
-- [ ] A4. Keep the Telegram bot token and channel id in environment variables only; never print or
-  log them, and use a read-only Binance key where fills are read. Test: AT-30. [SY-02; AT-30]
+  withdrawn signal, session expired, system error) plus the blind-trade step alert (BT-05) to Telegram
+  and the app. Bot is channel admin. Step alerts are one per step actually touched at the 15-minute
+  UTC candle close, to the shared `TELEGRAM_CHANNEL_ID`; no continuous "every moment" alert. Retry
+  and fallback are built in A7. Test: recorded run emits each type; AT-43. [NW-04, NW-05, BT-05,
+  Q-21, Q-35]
+- [ ] A4. Keep the Telegram bot token and channel id, and the Discord webhook URL, in environment
+  variables only (names in `docs/07`); never print or log them, and use a read-only Binance key where
+  fills are read. Test: AT-30. [SY-02; AT-30]
 - [ ] A5. Add the manual pause control in the app so no new signal is released while it is on.
   Test: AT-32. [AT-32]
 - [ ] A6. Keep all user-facing text in simple English with the disclaimer on every signal and no
   promise of profit. Test: AT-31. [SY-07; AT-31]
+- [ ] A7. Build the notifier delivery fallback (Q-35 / OI-23, owner decision): on a failed Telegram
+  send, retry exactly `telegram_send_retries` = 1 time (NR-27, owner value, no invented backoff), then
+  send through a Discord webhook as a secondary fallback (NW-07). The Discord message states in plain
+  English that Telegram delivery failed and that is why it appears there. Read the webhook endpoint
+  from official Discord documentation at implementation time — invent no URL, endpoint or data field;
+  the only repo item is the env-var **name** `DISCORD_WEBHOOK_URL` in `docs/07` (value at deployment,
+  never in the repo). A failed fallback is reported as a system error, not hidden. The six event types
+  and the SY-07 disclaimer are unchanged. Test: AT-44. [NW-07, NR-27, AT-44, Q-35]
 
 ## B. Session problems, pop-up and caution mode
 

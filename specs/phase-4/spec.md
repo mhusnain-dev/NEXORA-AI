@@ -22,14 +22,15 @@ analytical source of truth (SY-04); deployment does not change how signals are d
    server-sent events (SSE) for real-time updates; record them as named, configurable choices. No
    order-placement, wallet or withdrawal service is added. [SY-08, SY-01, docs/07, Q-21]
 2. Use the Singapore region first (D20, PROPOSED). Run the simple Binance access test from that
-   region and record the result. If Binance is unreachable, report it and propose another region.
-   The result and the Telegram bot token / channel id are OI-19 and stay OPEN until the owner
-   supplies them. [D20, OI-19, R-06]
+   region and record the result (task A4). If Binance is unreachable, report it and propose another
+   region. This result and the secret values are runtime gate OI-19 / Q-19 — not a design decision;
+   the owner supplies them at deployment, none is pre-decided or invented. [D20, OI-19, R-06]
 3. Configure environment variables by the names in `docs/07` only. Secrets (NVIDIA, read-only
-   Binance, CMC, and later the Telegram bot token and channel id) are supplied by the owner in
-   Railway settings; no value is written to the repo, a config file or a log. `SCAN_INTERVAL_MINUTES`
-   (15) and `NEWS_INTERVAL_MINUTES` (5, APPROVED — Q-26) stay named parameters.
-   [SY-02, AT-30, OI-19, Q-26]
+   Binance, CMC, the Telegram bot token and channel id, and the Discord webhook URL
+   `DISCORD_WEBHOOK_URL` for the NW-07 fallback) are supplied by the owner in Railway settings (task
+   A5); no value is written to the repo, a config file or a log. `SCAN_INTERVAL_MINUTES` (15) and
+   `NEWS_INTERVAL_MINUTES` (5, APPROVED — Q-26) stay named parameters.
+   [SY-02, AT-30, OI-19, Q-35, Q-26]
 4. Keep the TradingView and Coinglass session flow from `docs/07`: the owner logs in on their own
    computer, uploads the Playwright storage state to the protected `browser` volume, and repeats the
    upload when a session expires. On a login wall or verification, raise `SessionProblem`, alarm the
@@ -69,8 +70,9 @@ analytical source of truth (SY-04); deployment does not change how signals are d
   was REMOVED (Q-17 part 2) — no stop-distance cap. [NR-23, AT-39]
 - No new method, exchange, indicator or independent indicator engine; TradingView remains the source
   of truth and no value is silently substituted. [SY-04, C-13]
-- No implementation of OPEN items: OI-19 (Telegram token/channel id, region test result — a runtime
-  gate, not a design decision). Q-28 is RESOLVED (15-minute UTC candle close starts the scan, no
+- No implementation of runtime gates in the planning pass: OI-19 / Q-19 (region test result and the
+  Telegram/Discord secret values — owner-supplied at deployment, tasks A4/A5; not a design decision).
+  Q-28 is RESOLVED (15-minute UTC candle close starts the scan, no
   invented delay — AT-40). Q-31 is RESOLVED (part A: no decision-log schema; part B: structured
   trading recommendation with CF-11 / AT-35). Q-21 technology choices are APPROVED. AT-22 and AT-13
   stay flagged, not implemented. [C-13]
@@ -112,8 +114,9 @@ exists in the 28-skill catalog; deployment is therefore planned as a cross-cutti
 not as a new skill. The skills that do exist and are used here are `support-validator` (SY-05,
 SY-06, AT-27), `support-notifier` (AT-12, NW-05), `signal-engine-lifecycle` (AT-31) and
 `llm-model-selftest` (AT-29). AT-22 and AT-13 remain flagged, not implemented (C-13); this phase
-does not depend on them. OI-19 is OPEN — not implemented: the region test is recorded as a discovery
-result and Telegram credentials are supplied by the owner, never stored in the repo.
+does not depend on them. OI-19 / Q-19 is a runtime gate, not a decision: the region test is recorded
+as a discovery result and the Telegram/Discord credentials are supplied by the owner at deployment,
+never pre-decided or stored in the repo (tasks A4/A5).
 
 ## References
 

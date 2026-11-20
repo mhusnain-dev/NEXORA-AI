@@ -79,13 +79,17 @@ measured or supplied by the owner.
 ### B. Runtime gates — no owner decision pending (do not re-ask)
 
 - **OI-18 / Q-20:** the account's real NVIDIA rate limit and usable models are a **measurement** from
-  `skills/llm-model-selftest` (mechanism APPROVED under D03/Q-20). No value is pre-decided. Happens in
-  Phase 0. Result sets queue sizes. No valid model → no signal.
+  `skills/llm-model-selftest` (mechanism APPROVED under D03/Q-20). No value is pre-decided. Explicit
+  build task `specs/phase-0/tasks.md` B5 (first start + daily, record measured limit, size queues).
+  Happens in Phase 0. No valid model → no signal.
 - **OI-19 / Q-19:** Singapore region test result and the actual secret values (NVIDIA, Binance
-  read-only, CMC, Telegram bot token/channel id, Playwright session files). Singapore stays the first
-  attempt (D20, PROPOSED); if it fails, report and propose another region — never switch silently.
-  Secrets are supplied at deployment as env vars / uploaded session state; never in the repo.
-  Happens in Phase 0 (region + Binance call) and Phase 4 (Telegram wiring).
+  read-only, CMC, Telegram bot token/channel id, Discord webhook URL `DISCORD_WEBHOOK_URL`, Playwright
+  session files). Singapore stays the first attempt (D20, PROPOSED); if it fails, report and propose
+  another region — never switch silently. Explicit build tasks: `specs/phase-0/tasks.md` D2 (region
+  discovery) and `specs/phase-4/tasks.md` A4 (region result) / A5 (secret wiring). Secrets supplied at
+  deployment as env vars / uploaded session state; never in the repo.
+- **Discord fallback (NW-07, from Q-35):** explicit build task `specs/phase-3/tasks.md` A7 (retry once
+  then Discord webhook, plain-English failure note, endpoint from official docs at implementation).
 
 ### C. Conflicts / flags kept visible
 
@@ -99,10 +103,11 @@ measured or supplied by the owner.
 
 1. **No owner decision topic remains** (§4A is empty). The design/pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
-2. At the next phase gate, the remaining work is runtime, not design: OI-18/Q-20 (model + rate-limit
-   measurement via `skills/llm-model-selftest`, Phase 0) and OI-19/Q-19 (region test + secrets at
-   deployment). OI-23's Discord webhook endpoint is read from official docs at implementation; only
-   the env-var name is in the repo.
+2. At the next phase gate, the remaining work is runtime, not design, and is now written as explicit
+   build tasks: OI-18/Q-20 (phase-0 task B5 — model + rate-limit measurement), OI-19/Q-19 (phase-0 D2
+   and phase-4 A4/A5 — region test + secret wiring), and the Discord fallback NW-07 (phase-3 A7 —
+   endpoint from official docs at implementation; only the env-var name is in the repo). None is a
+   pending design decision; all need owner-supplied values/access at the stated phase.
 3. Do **not** start production implementation in this planning repo. Deliverables stay specs, skills,
    roadmap, questions and schemas. When resuming, re-read this file and `AGENTS.md` first.
 
@@ -121,9 +126,10 @@ python3 /tmp/opencode/test_fu10_liquidation.py       # FU-10 / AT-38 / AT-39, bo
 python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunting shortlist only
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
+python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
 ```
 
-Last run (2026-11-20, after OI-23): validator + all seven harnesses passed (no failures).
+Last run (2026-11-20, after build-plan fold-in): validator + all eight harnesses passed (no failures).
 
 Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
 add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
@@ -163,5 +169,9 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   owner-extension (Discord fallback) was logged per the conflict rule in `docs/01` D14, `docs/10`
   R-11 and `questions/QUESTIONS.md`. All owner topics resolved; STOP for owner approval called at
   the gate.
+- 2026-11-20 — Folded the remaining runtime gates and the Discord fallback into the build plan as
+  explicit tasks in `specs/`: phase-0 B5 (OI-18 measurement) and D2, phase-3 A3/A4/A7 (BT-05, NW-07,
+  Discord webhook), phase-4 A4/A5 (OI-19 region + secrets), plus spec/plan wording. No values invented;
+  gates still need owner-supplied measurement/access at their phase.
 - 2026-11-20 — Published the planning repo to `mhusnain-dev/NEXORA-AI` via pull request `feature/planning-repo-baseline`
   → `main`; added `README.md` and the GitHub remote note in §7. No secrets committed.

@@ -30,8 +30,9 @@ service, a wallet or a withdrawal service. [SY-08, SY-01, docs/07, Q-21]
 - Use Singapore first (D20, PROPOSED). Repeat the simple Binance call from that region and record
   the outcome.
 - If the call fails, report it and propose another region; do not switch silently. [R-06, OI-19]
-- The Telegram bot token and channel id are OPEN (OI-19). No live channel is wired until the owner
-  supplies them; the Telegram alert route stays a named configuration item.
+- Region result and secret values are runtime gates (OI-19 / Q-19), not design decisions: the owner
+  supplies the Telegram bot token, channel id and Discord webhook URL at deployment (task A5). No live
+  channel is wired until then; the alert routes stay named configuration items. [OI-19, Q-35]
 
 ## Environment and secrets
 
@@ -96,10 +97,10 @@ service, a wallet or a withdrawal service. [SY-08, SY-01, docs/07, Q-21]
 - Phase 4 runs until the spot scalp target is reached. The futures and swing counters also run and
   are reported, with the full futures evaluation left to Phase 5. [docs/08, Phase 4 and Phase 5]
 
-## What stays OPEN
+## Runtime gates (owner-supplied; not design decisions)
 
-- OI-19 — region test result and Telegram token/channel id: not implemented until the owner supplies
-  them.
+- OI-19 / Q-19 — region test result and the Telegram bot token / channel id / Discord webhook URL:
+  executed and supplied by the owner at deployment (tasks A4/A5); no value pre-decided or invented.
 - Q-28 — RESOLVED: the 15-minute UTC candle close starts the scan with no invented delay (AT-40).
   Applied through SY-09 / NR-01 in Phase 1, not implemented here.
 - Q-21 — technology choices and service split are APPROVED (real-time transport = SSE).
