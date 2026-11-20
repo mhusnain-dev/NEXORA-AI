@@ -15,12 +15,16 @@ tasks describe the work to be built in the implementation pass.
   file, log or report. Test: AT-30. [SY-02, AT-30]
 - [ ] A3. Confirm the Binance key is read-only and IP-restricted and is supplied only through
   environment variables. Test: no key appears in any log output. [SY-02, AT-30]
-- [ ] A4. Record the simple Binance call result from the Singapore region (D20, PROPOSED). If it
-  fails, report it and propose another region; do not switch silently. Test: discovery result
-  recorded. [D20, OI-19, R-06]
-- [ ] A5. Leave the Telegram bot token and channel id OPEN (OI-19): no live channel is wired and no
-  token is hard-coded. The Telegram alert route is a named configuration item awaiting owner values;
-  until then the app alert and fail-closed behaviour apply. [OI-19, AT-30]
+- [ ] A4. Runtime gate OI-19 / Q-19 (region — not a decision, do not re-ask): record the simple Binance
+  call result from the Singapore region (D20, PROPOSED). If it fails, report it and propose another
+  region; do not switch silently. No region result is invented in the planning repo. Test: discovery
+  result recorded. [D20, OI-19, R-06]
+- [ ] A5. Runtime gate OI-19 / Q-19 (secrets — owner supplies values at deployment, never in the
+  repo): wire the Telegram bot token (`TELEGRAM_BOT_TOKEN`), channel id (`TELEGRAM_CHANNEL_ID`) and the
+  Discord webhook fallback URL (`DISCORD_WEBHOOK_URL`, Q-35/OI-23) from the env-var names in `docs/07`.
+  No live channel is wired and no token/webhook value is hard-coded at build time. The alert routes are
+  named configuration items awaiting owner values; until then the app alert and fail-closed behaviour
+  apply. Test: AT-30 — no secret in any log or file. [OI-19, Q-35, SY-02, AT-30]
 - [ ] A6. Keep `APP_ENV` in shadow mode and keep `SCAN_INTERVAL_MINUTES` (15, D09) and
   `NEWS_INTERVAL_MINUTES` (5, APPROVED — Q-26) as named parameters, never inline numbers.
   [SY-05, D09, Q-26]
@@ -87,8 +91,10 @@ tasks describe the work to be built in the implementation pass.
 
 ## Not implemented in this phase
 
-- OI-19 — Telegram bot token / channel id and the Singapore region test result are OPEN — not
-  implemented; the owner supplies them. No live Telegram channel is wired.
+- OI-19 — runtime gate, not a decision: the Singapore region test result and the secret values
+  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, `DISCORD_WEBHOOK_URL`) are supplied by the owner at
+  deployment, never pre-decided or invented here. Tasks A4/A5 perform the wiring; no live channel is
+  wired in the planning pass.
 - Q-28 — RESOLVED: the 15-minute UTC candle close starts the scan with no invented delay (AT-40);
   applied through SY-09 / NR-01 in Phase 1, not implemented here.
 - Q-21 — technology choices and service split are APPROVED (real-time transport = SSE).
