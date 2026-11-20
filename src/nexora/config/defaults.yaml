@@ -9,7 +9,7 @@
 # docs/07 (environment variable names and intervals), docs/11 (rule IDs),
 # specs/phase-0/tasks.md (build tasks).
 
-config_version: "phase-3-delivery-and-loss-guard-1"
+config_version: "phase-4-railway-shadow-1"
 
 numeric_rules:
   NR-01:
@@ -520,6 +520,27 @@ parameters:
     value: 12
     status: APPROVED
     source: "SY-06 / Q-07 — spot swing evidence target: 12 weeks"
+
+  # Phase 4 — Railway deployment topology (APPROVED Q-21 / docs/07). These are
+  # named, configurable deployment choices; they never change a signal or its
+  # rules. The region is a candidate only: the Binance access result and the
+  # secret values are owner-supplied runtime gates (OI-19), never pre-decided.
+  deployment_services:
+    value: [web, api, engine, browser, postgres, redis]
+    status: APPROVED
+    source: "docs/07; Q-21 — six approved services; no order, wallet or withdrawal service"
+  realtime_transport:
+    value: sse
+    status: APPROVED
+    source: "Q-21 — server-sent events for real-time updates, not websocket"
+  deployment_region:
+    value: singapore
+    status: PROPOSED
+    source: "D20 / OI-19 — candidate region only; the Binance access result is a runtime gate, not a pre-decided value"
+  shadow_mode:
+    value: true
+    status: APPROVED
+    source: "SY-05 / D01 — Phase 4 logs and follows signals in shadow mode; no live publication"
 
   # Secret names only — values are environment variables (docs/07).
   secret_env_names:
