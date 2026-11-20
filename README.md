@@ -44,8 +44,11 @@ extraction stays `OPEN — not implemented` pending the owner-reviewed Phase 0 d
 until official data is recorded. The genuinely live work still needs owner access (TradingView/Coinglass
 feasibility, the Railway deployment, Singapore region test, NVIDIA measurement, real
 secrets/sessions and the spot/futures 4-week shadow runs) and was not fabricated. Run
-`python3 -m pytest -q` for the recorded-fixture implementation tests. Phase 5 waits at its phase gate
-for owner review.
+`python3 -m pytest -q` for the recorded-fixture implementation tests. Phase 5 is the final roadmap
+phase; its gate was approved and merged. All design/build work is complete. Only owner-owned runtime
+gates remain (live shadow runs, Railway deploy, region test, real secrets/sessions, NVIDIA
+measurement and exact indicator extraction) — all `NOT RUN` / `OPEN`. No live signal is published
+without separate owner authorisation.
 
 ## Layout
 
