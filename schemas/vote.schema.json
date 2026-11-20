@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vote.schema.json",
+  "title": "Vote",
+  "description": "Output of every method worker. A vote is valid only if every condition passed and it is still true at release time.",
+  "type": "object",
+  "required": ["vote_id", "scan_id", "worker", "skill_version", "pair", "market", "direction", "style", "timeframes", "verdict", "conditions", "rule_ids", "created_at", "valid_until"],
+  "properties": {
+    "vote_id": {"type": "string"},
+    "scan_id": {"type": "string"},
+    "worker": {"type": "string", "description": "Skill name, e.g. method-price-action"},
+    "skill_version": {"type": "string"},
+    "pair": {"type": "string", "pattern": "^[A-Z0-9]+USDT$"},
+    "market": {"enum": ["spot", "futures"]},
+    "direction": {"enum": ["long", "short"]},
+    "style": {"enum": ["scalp", "swing"]},
+    "timeframes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "verdict": {"enum": ["buy", "sell", "none"]},
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "required", "actual", "passed", "data_time"],
+        "properties": {
+          "name": {"type": "string"},
+          "rule_id": {"type": "string"},
+          "required": {},
+          "actual": {},
+          "passed": {"type": "boolean"},
+          "data_time": {"type": "string", "format": "date-time"}
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["price", "rule"],
+      "properties": {"price": {"type": "number"}, "rule": {"type": "string"}}
+    },
+    "watch_levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "price", "timeframe", "checks"],
+        "properties": {
+          "label": {"enum": ["E2", "E3"]},
+          "price": {"type": "number"},
+          "timeframe": {"type": "string"},
+          "checks": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "invalidation": {
+      "type": "object",
+      "properties": {"rule": {"type": "string"}, "price": {"type": "number"}}
+    },
+    "evidence": {
+      "type": "array",
+      "items": {"type": "object", "required": ["type", "ref"], "properties": {"type": {"type": "string"}, "ref": {"type": "string"}}}
+    },
+    "rule_ids": {"type": "array", "items": {"type": "string"}, "description": "IDs from docs/11_traceability_matrix.md"},
+    "reasoning": {"type": "string", "description": "Short, plain-language reason written by the AI worker"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {"if": {"properties": {"verdict": {"enum": ["buy", "sell"]}}}, "then": {"required": ["entry"], "properties": {"conditions": {"items": {"properties": {"passed": {"const": true}}}}}}}
+  ]
+}

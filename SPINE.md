@@ -1,0 +1,167 @@
+# SPINE — NEXORA planning repo resume point
+
+**Last updated:** 2026-11-20 (OpenCode session). **Read this file first at the start of every session.**
+
+This is a **PLANNING repo only**: specs, 28 skills, a roadmap, questions and schemas. There is **no
+production application code**, no trade execution and no secret in the repository. Throw-away test
+scripts live in `/tmp/opencode/` and only test a skill rule.
+
+---
+
+## 1. How to use this file
+
+1. Read this file and `AGENTS.md` before any edit.
+2. Work on **one** open topic at a time, in `docs/10` order. Never choose silently.
+3. After each topic: run the validators in §6, update this file and the docs, then **STOP** and wait
+   for the owner's approval before the next topic.
+4. Every rule needs an ID in `docs/11_traceability_matrix.md`, a source and status, and at least one
+   test in `docs/09_acceptance_tests.md`. Every numeric term needs an NR ID from `docs/04`.
+5. All defaults live in **one config file**, never inline.
+
+---
+
+## 2. Hard invariants (never break)
+
+- **Signals only.** No order placement, wallet or withdrawal. `no_auto_execution: true` is required
+  in the structured recommendation (`schemas/trading_recommendation.schema.json`).
+- Exchange priority is **exactly** Binance → Bybit → Bitget → OKX.
+- Never invent a trading rule, threshold, price, tier, URL, endpoint, data field, cadence or secret.
+  Missing information → `not_ready` / `UNVERIFIED` and fail closed.
+- Missing, stale or failed data, a timed-out worker, or no valid LLM model → **no signal**.
+- A vote counts only if **every** condition is fully true at release time; the orchestrator re-checks
+  key numbers in code and rejects a failed vote. AI can never override a failed check.
+- Every entry (spot **and** futures) has **≥3 take profits**. A futures signal without a stop is invalid.
+- Secrets live **only** in environment variables (names in `docs/07`); never print, log or commit them.
+  Binance keys are read-only and IP-restricted.
+- Playwright: **≤6 page loads/minute** (SY-11). Never bypass captchas or verification.
+- Status labels: COURSE (study book), APPROVED (owner), PROPOSED (named configurable parameter with
+  stated default + owner flag, never hard-coded), OPEN (do not implement — draft and ask).
+- TradingView (Playwright) is the analytical source of truth for indicator values and levels; code
+  only does risk/sizing maths on values it reads. No independent indicator engine.
+- Data hygiene: closed candles, UTC, evaluated as of a candle-close time; recorded fixtures only.
+- Write all user-facing text in **simple English**. Never promise or imply profit.
+- Decision logging (plain English, no schema) stays **separate** from the structured trading
+  recommendation. There is no `schemas/decision_log.schema.json`.
+
+---
+
+## 3. Done ledger (do not redo)
+
+| Topic | Owner gate | Rule IDs / artefacts | Tests |
+|---|---|---|---|
+| Q-31 decision log vs recommendation | Owner resolved | Plain-English decision log unchanged (no schema). New `schemas/trading_recommendation.schema.json`, rule `CF-11` (APPROVED), confidence always `not_available`, `not_ready` + `missing_fields`, `no_auto_execution: true` | `AT-35` |
+| OI-06 part 2 (Q-14) | Owner resolved | `GA-08` (APPROVED): official Binance Monitoring Tag / delisting pages via Playwright, base-asset check, evidence, per-scan cache, fail-closed UNVERIFIED | `AT-36` |
+| OI-07 (Q-15) | Owner resolved | `BT-02` (APPROVED): owner supplies exactly five explicit prices per pair in config; no derived/suggested step; $200 × 5 = $1000; no vote (`CF-10`), no stop | `AT-37` |
+| OI-07 extra workflow asks | Logged, not implemented | `OI-21` / `Q-33`, `OI-22` / `Q-34`, `OI-23` / `Q-35` added as OPEN; no criteria, cadence or delivery rule invented | — |
+| OI-14 part 2 (Q-17) | Owner resolved | NR-23 `stop_max_pct` **removed** — no stop-distance cap; book's 5% is risk per trade (`FU-02`) | `AT-39` |
+| OI-14 part 3 (Q-17) | Owner resolved | `FU-10` (APPROVED): exact position liquidation price from official Binance maintenance-margin tier data; two alternative read methods inside the rule — Playwright/official docs (default) or read-only Binance API key (`futures_liquidation_read_method` = `playwright` / `binance_readonly_api`); evidence, per-scan cache, modular layer, fail-closed UNVERIFIED → flagged PROPOSED 2× estimate (`FU-04`), no threshold relaxed. CoinGlass heatmap is separate market-wide input under `NR-13`; CoinMarketCap has no liquidation field | `AT-38` |
+| OI-18 / OI-19 (Q-20 / Q-19) | **No design decision needed** | Reclassified as runtime gates (see §4). Owner decisions already logged; values come only from Phase 0/4 measurement and deployment. Nothing invented or stored in repo | `AT-29`, `AT-30` |
+| Q-28 (scan-start candle) | Owner resolved | Scan starts just after the **15-minute UTC candle close** (00, 15, 30, 45 past the hour); no invented delay or other timeframe. `SY-09` and `NR-01` updated | `AT-40` |
+| OI-21 (Q-33) investment-pair scan | Owner resolved | "Requirements of investments" = existing coin-hunting gate `CH-01`…`CH-06`; no criterion invented. Blind-trade scan emits a shortlist only — no derived price (`BT-02` unchanged), no vote (`CF-10` unchanged), no ladder/alert until five owner steps exist. New rule `BT-03` (APPROVED). Uses `skill-creator-pro` (verified) to embed the decision into the skill | `AT-41` |
+| OI-22 (Q-34) "never sleeps" monitor | Owner resolved | Always-on ladder-monitor worker (deployment property, not a trading rule); checks price steps only at each 15-minute UTC candle close via existing `SY-09`/`NR-01` cadence and closed candles. No new cadence, no unclosed-price polling, no change to `SY-11`/`NR-01`. New rule `BT-04` (APPROVED) | `AT-42` |
+| OI-23 (Q-35) Telegram step alerts | Owner resolved | One alert per step actually touched at the 15-minute UTC candle close (reconciles Q-34), sent to the existing shared `TELEGRAM_CHANNEL_ID` — no new field. New rule `BT-05` (APPROVED). Retry once (`telegram_send_retries` = 1, `NR-27`, owner-specified, no invented backoff), then Discord webhook fallback with a plain-English "Telegram delivery failed" note — new rule `NW-07` (APPROVED); only new field is env-var name `DISCORD_WEBHOOK_URL` in docs/07. Endpoint from official docs at implementation | `AT-43`, `AT-44` |
+
+Review notes are appended in `docs/11_traceability_matrix.md` (sixth through twelfth reviews).
+
+---
+
+## 4. Open items — exact state and order
+
+### A. Still need an owner decision (one topic at a time)
+
+**None.** All owner decision topics are resolved (Q-28, OI-21, OI-22, OI-23 and the earlier groups).
+The `docs/10` OPEN table is empty. OI-18/OI-19 stay runtime gates (§4B), not decisions.
+
+**Order:** no owner topic remains. Do not invent new questions or reopen resolved ones. OI-18/OI-19
+become active only at their runtime phase (Phase 0 measurement / Phase 4 Telegram wiring) with values
+measured or supplied by the owner.
+
+### B. Runtime gates — no owner decision pending (do not re-ask)
+
+- **OI-18 / Q-20:** the account's real NVIDIA rate limit and usable models are a **measurement** from
+  `skills/llm-model-selftest` (mechanism APPROVED under D03/Q-20). No value is pre-decided. Happens in
+  Phase 0. Result sets queue sizes. No valid model → no signal.
+- **OI-19 / Q-19:** Singapore region test result and the actual secret values (NVIDIA, Binance
+  read-only, CMC, Telegram bot token/channel id, Playwright session files). Singapore stays the first
+  attempt (D20, PROPOSED); if it fails, report and propose another region — never switch silently.
+  Secrets are supplied at deployment as env vars / uploaded session state; never in the repo.
+  Happens in Phase 0 (region + Binance call) and Phase 4 (Telegram wiring).
+
+### C. Conflicts / flags kept visible
+
+- `C-01`, `C-12`…`C-16` recorded in the docs; `AT-22` and `AT-13` stay flagged and are **not** used as
+  passing tests (no independent indicator engine, no arbitrary tolerance).
+- PROPOSED parameters kept flagged, not promoted: FU-04, FU-05, FU-06, FU-09, NR-15, GA-07, SE-04.
+
+---
+
+## 5. Where to start right now
+
+1. **No owner decision topic remains** (§4A is empty). The design/pass is complete for all owner
+   questions. Do not invent new questions or reopen resolved ones.
+2. At the next phase gate, the remaining work is runtime, not design: OI-18/Q-20 (model + rate-limit
+   measurement via `skills/llm-model-selftest`, Phase 0) and OI-19/Q-19 (region test + secrets at
+   deployment). OI-23's Discord webhook endpoint is read from official docs at implementation; only
+   the env-var name is in the repo.
+3. Do **not** start production implementation in this planning repo. Deliverables stay specs, skills,
+   roadmap, questions and schemas. When resuming, re-read this file and `AGENTS.md` first.
+
+---
+
+## 6. Validation commands
+
+Run from `/home/dev-logs/Desktop/tr_bot` after every topic:
+
+```
+python3 /tmp/opencode/validate_q31.py          # IDs, traceability, cross-references, stale wording
+python3 /tmp/opencode/test_recommendation_schema.py   # AT-35 / CF-11
+python3 /tmp/opencode/test_ga08_source.py            # GA-08 / AT-36
+python3 /tmp/opencode/test_bt02_steps.py             # BT-02 / AT-37
+python3 /tmp/opencode/test_fu10_liquidation.py       # FU-10 / AT-38 / AT-39, both read methods
+python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunting shortlist only
+python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
+python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
+```
+
+Last run (2026-11-20, after OI-23): validator + all seven harnesses passed (no failures).
+
+Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
+add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
+
+---
+
+## 7. File map
+
+- Ground rules: `AGENTS.md`, this file.
+- Truth order: `docs/01_project_brief.md` (owner decisions) → `source/Crypto_Trading_Study_Book_V2.md`
+  (trading knowledge) → other `docs/` and `schemas/`.
+- Decisions and open questions: `questions/QUESTIONS.md`; open items and risks: `docs/10`.
+- Rule IDs: `docs/11`; numeric rules: `docs/04`; tests: `docs/09`; skills: `docs/03` + `skills/<name>/`.
+- Phases: `specs/phase-0` … `specs/phase-5` (`spec.md`, `plan.md`, `tasks.md` each), `roadmap/ROADMAP.md`.
+- Deployment and secrets: `docs/07` (names only).
+- GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
+  planning repo is published through pull requests; never commit secrets, cookies or session files.
+
+---
+
+## 8. Change log
+
+- 2026-11-19 — created after Q-31, OI-06 part 2, OI-07, OI-14 parts 2-3 and the OI-14 source
+  clarification were completed and validated. OI-18/OI-19 recorded as runtime gates, not decisions.
+- 2026-11-19 — OI-18/OI-19 classified as runtime gates; Q-28 resolved by owner (15-minute UTC candle
+  close starts the scan, no invented delay) with SY-09/NR-01 updated and AT-40 added.
+- 2026-11-19 — `skill-creator-pro` verified (valid, exit 0) and chosen over base `skill-creator`.
+  OI-21/Q-33 resolved by owner: blind-trade scan reuses coin hunting (CH-01…CH-06), shortlist only;
+  new rule BT-03 (APPROVED) and test AT-41 added across docs, skills, specs and validator.
+- 2026-11-19 — OI-22/Q-34 resolved by owner: "never sleeps" = always-on ladder-monitor worker
+  checking steps only at the 15-minute UTC candle close via SY-09/NR-01; no new cadence or unclosed
+  polling. New rule BT-04 (APPROVED) and test AT-42 added across docs, skills, specs and validator.
+- 2026-11-20 — OI-23/Q-35 resolved by owner: one alert per step touch at the 15-minute candle close
+  (BT-05/AT-43) to the shared Telegram channel; retry once (NR-27 `telegram_send_retries` = 1, no
+  invented backoff) then Discord webhook fallback with a plain-English reason (NW-07/AT-44); only new
+  field is env-var name `DISCORD_WEBHOOK_URL` in docs/07. Phase 3 retry gap closed. The D14
+  owner-extension (Discord fallback) was logged per the conflict rule in `docs/01` D14, `docs/10`
+  R-11 and `questions/QUESTIONS.md`. All owner topics resolved; STOP for owner approval called at
+  the gate.
+- 2026-11-20 — Published the planning repo to `mhusnain-dev/NEXORA-AI` via pull request `feature/planning-repo-baseline`
+  → `main`; added `README.md` and the GitHub remote note in §7. No secrets committed.

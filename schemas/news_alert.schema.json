@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "news_alert.schema.json",
+  "title": "NewsAlert",
+  "type": "object",
+  "required": ["alert_id", "detected_at", "headline", "provider", "url", "scope", "category", "level", "reason", "confidence", "status"],
+  "properties": {
+    "alert_id": {"type": "string"},
+    "detected_at": {"type": "string", "format": "date-time"},
+    "published_at": {"type": "string", "format": "date-time"},
+    "headline": {"type": "string"},
+    "provider": {"type": "string"},
+    "url": {"type": "string"},
+    "coins": {"type": "array", "items": {"type": "string"}},
+    "scope": {"enum": ["coin", "market"]},
+    "category": {"enum": ["hack_or_exploit", "delisting", "regulation_or_ban", "lawsuit", "exchange_problem", "market_crash", "other"]},
+    "level": {"enum": [1, 2, 3], "description": "1 Watch, 2 Warning, 3 Danger"},
+    "reason": {"type": "string"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "status": {"enum": ["open", "cleared"]},
+    "cleared_by": {"enum": ["user", "timeout"]},
+    "cleared_at": {"type": "string", "format": "date-time"}
+  }
+}

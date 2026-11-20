@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trading_recommendation.schema.json",
+  "title": "TradingRecommendation",
+  "description": "Owner-facing structured recommendation emitted by the orchestrator (CF-11) after confirmation. It answers four questions: WHAT to trade (pair, type), WHERE to trade (exchanges), AT WHAT PRICE to enter (entry), and WHERE to take at least THREE profits (take_profits). Signals only: no order is placed. Every price is copied from the validated signal (schemas/signal.schema.json) and the validated votes; none is invented or recalculated here. This object is separate from the plain-English decision log, which has no schema (Q-31 part A).",
+  "type": "object",
+  "required": ["recommendation_id", "signal_id", "created_at", "recommendation_status", "type", "pair", "signal_status", "confidence", "reasoning", "no_auto_execution", "disclaimer"],
+  "properties": {
+    "recommendation_id": {"type": "string"},
+    "signal_id": {"type": "string", "description": "The signal.schema.json object this recommendation is derived from."},
+    "created_at": {"type": "string", "format": "date-time"},
+    "recommendation_status": {
+      "description": "ready = all mandatory information is present; not_ready = required data is missing, see missing_fields. Fail closed: no tradeable recommendation when not_ready.",
+      "enum": ["ready", "not_ready"]
+    },
+    "missing_fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string"},
+      "description": "Required when recommendation_status is not_ready. Names each unavailable mandatory field, for example entry.price."
+    },
+    "type": {
+      "description": "Spot BUY, Futures LONG or Futures SHORT.",
+      "enum": ["spot_buy", "futures_long", "futures_short"]
+    },
+    "pair": {"type": "string", "pattern": "^[A-Z0-9]+USDT$"},
+    "exchanges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "Only exchanges where the pair actually trades, in the exact priority order Binance, Bybit, Bitget, OKX (PR-10, Q-23). The order is checked by AT-35. Never fabricated.",
+      "items": {
+        "type": "object",
+        "required": ["name", "symbol"],
+        "properties": {
+          "name": {"enum": ["Binance", "Bybit", "Bitget", "OKX"]},
+          "symbol": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "description": "Copied from the validated signal entry (NR-16). Never invented.",
+      "required": ["price", "source"],
+      "properties": {
+        "price": {"type": "number", "exclusiveMinimum": 0},
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "take_profits": {
+      "type": "array",
+      "minItems": 3,
+      "description": "Copied from the validated signal take profits: PR-06 1/2/3% scalp, PR-07 8/9/10% swing, or FU-06 1R/2R/3R futures. At least TP1, TP2 and TP3 (PR-08). Direction: above entry for spot_buy and futures_long, below entry for futures_short (checked by AT-35).",
+      "allOf": [
+        {"contains": {"type": "object", "required": ["label"], "properties": {"label": {"const": "TP1"}}}},
+        {"contains": {"type": "object", "required": ["label"], "properties": {"label": {"const": "TP2"}}}},
+        {"contains": {"type": "object", "required": ["label"], "properties": {"label": {"const": "TP3"}}}}
+      ],
+      "items": {
+        "type": "object",
+        "required": ["label", "price"],
+        "properties": {
+          "label": {"enum": ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "TP9"]},
+          "price": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "stop_loss": {
+      "type": "object",
+      "description": "Futures only (FU-01). Copied from risk sizing; never invented. Spot omits this and sets stop_status to not_supported_by_strategy.",
+      "required": ["price", "rule"],
+      "properties": {
+        "price": {"type": "number", "exclusiveMinimum": 0},
+        "rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "stop_status": {
+      "description": "mandatory_futures for futures recommendations; not_supported_by_strategy for spot; not_ready when the stop could not be read.",
+      "enum": ["mandatory_futures", "not_supported_by_strategy", "not_ready"]
+    },
+    "signal_status": {
+      "description": "Copied from the signal state machine, not invented here.",
+      "enum": ["candidate", "voting", "confirmed", "published", "active", "watching_dca", "closed", "withdrawn", "expired", "blocked_by_news"]
+    },
+    "confidence": {
+      "type": "object",
+      "description": "Always not_available. No confidence score or percentage is emitted until a documented, validated confidence methodology exists (owner decision 2026-11-19). Agent vote percentages are not confidence.",
+      "required": ["availability"],
+      "additionalProperties": false,
+      "properties": {
+        "availability": {"const": "not_available"},
+        "reason": {"type": "string"}
+      }
+    },
+    "reasoning": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Brief plain English explanation drawn from validated agent outputs (valid votes, gates and the code re-check). Full per-decision reasons stay in the separate decision log."
+    },
+    "no_auto_execution": {
+      "const": true,
+      "description": "Signals only. Never place an order; execution requires the separately approved authorization and risk-control workflow."
+    },
+    "disclaimer": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"recommendation_status": {"const": "ready"}}},
+      "then": {"required": ["exchanges", "entry", "take_profits", "stop_status"]}
+    },
+    {
+      "if": {"properties": {"recommendation_status": {"const": "not_ready"}}},
+      "then": {"required": ["missing_fields"]}
+    },
+    {
+      "if": {
+        "allOf": [
+          {"properties": {"recommendation_status": {"const": "ready"}}},
+          {"properties": {"type": {"enum": ["futures_long", "futures_short"]}}}
+        ]
+      },
+      "then": {
+        "required": ["stop_loss"],
+        "properties": {"stop_status": {"const": "mandatory_futures"}}
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {"properties": {"recommendation_status": {"const": "ready"}}},
+          {"properties": {"type": {"const": "spot_buy"}}}
+        ]
+      },
+      "then": {"properties": {"stop_status": {"const": "not_supported_by_strategy"}}}
+    }
+  ]
+}
