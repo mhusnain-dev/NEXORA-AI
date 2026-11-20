@@ -55,6 +55,14 @@ def test_capabilities_and_role_recommendations(config, monkeypatch):
     assert len(sink.records) == 1
 
 
+def test_vision_is_not_a_blocking_gate(config, monkeypatch):
+    client = FakeClient({"m": (True, True, False)})
+    record, _ = _run(config, client, monkeypatch)
+    assert record.valid is True
+    assert "vision" not in record.recommendations
+    assert "Vision: not available" in record.status_text()
+
+
 def test_no_model_or_all_failing_blocks_signal(config, monkeypatch):
     empty, _ = _run(config, FakeClient({}), monkeypatch)
     assert empty.no_valid_model is True

@@ -8,13 +8,18 @@ source address/path fails closed; no URL or field is invented in this module.
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import timedelta
 from typing import Any, Protocol
 
 from ..config import Config
 from .cache import FieldCache
 from .errors import InvalidPayload, NotConfigured, require_source
 
-_REQUIRED_FIELDS = ("rank", "circulating_supply", "total_supply", "max_supply", "followers")
+# docs/06 names these four as API fields. The follower (star) count may not be
+# in the owner's API plan and then needs a Playwright page read; it is never
+# required from the API payload itself.
+_API_REQUIRED_FIELDS = ("rank", "circulating_supply", "total_supply", "max_supply")
+_PAGE_FIELD = "followers"
 
 
 class CmcTransport(Protocol):
@@ -38,7 +43,9 @@ class CoinMarketCapReader:
     def ingest(self, payload: Any) -> dict[str, dict[str, Any]]:
         """Validate and cache a recorded listing payload.
 
-        A missing required field is UNVERIFIED, never treated as safe.
+        A missing API field is UNVERIFIED, never treated as safe. A missing
+        follower count is recorded as ``None`` with source ``page_read_required``
+        so a gate cannot read it as a passing value.
         """
         if not isinstance(payload, dict):
             raise InvalidPayload("CMC payload is not a mapping")
@@ -50,18 +57,31 @@ class CoinMarketCapReader:
         for row in rows:
             if not isinstance(row, dict):
                 raise InvalidPayload("CMC row is not a mapping")
-            missing = [name for name in _REQUIRED_FIELDS if name not in row]
+            missing = [name for name in _API_REQUIRED_FIELDS if name not in row]
             if missing:
                 raise InvalidPayload(f"CMC row is missing required fields: {', '.join(missing)}")
             symbol = row.get("symbol")
             if not isinstance(symbol, str) or not symbol:
                 raise InvalidPayload("CMC row has no symbol")
-            entry = {name: row[name] for name in _REQUIRED_FIELDS}
+            entry = {name: row[name] for name in _API_REQUIRED_FIELDS}
+            if _PAGE_FIELD in row:
+                entry[_PAGE_FIELD] = row[_PAGE_FIELD]
+                entry["followers_source"] = "api"
+            else:
+                entry[_PAGE_FIELD] = None
+                entry["followers_source"] = "page_read_required"
             by_symbol[symbol] = entry
             self._cache.put((symbol, "slow_fields"), entry)
         return by_symbol
 
     def slow_fields(self, symbol: str, max_age_seconds: float | None = None) -> dict[str, Any]:
+        """Return cached fields, enforcing the configured refresh age by default.
+
+        Omitting ``max_age_seconds`` must not turn stale data into usable data.
+        """
+        if max_age_seconds is None:
+            hours = float(self._config.require("cmc_slow_field_refresh_hours"))
+            max_age_seconds = hours * timedelta(hours=1).total_seconds()
         entry = self._cache.get((symbol, "slow_fields"), max_age_seconds)
         return dict(entry.value)
 

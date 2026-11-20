@@ -28,6 +28,17 @@ def test_loads_resume_after_window(fake_clock):
     assert throttle.try_acquire() is True
 
 
+def test_factory_reads_the_single_config(config, fake_clock):
+    from nexora.browser import build_page_load_throttle
+
+    throttle = build_page_load_throttle(config, clock=fake_clock)
+    assert throttle.limit_per_minute == config.get("browser_page_loads_per_minute")
+    assert throttle.window_seconds == config.get("browser_throttle_window_seconds")
+    for _ in range(throttle.limit_per_minute):
+        assert throttle.try_acquire() is True
+    assert throttle.try_acquire() is False
+
+
 def test_no_bypass_helper_exists():
     """Throttling is the only mechanism; no verification bypass is provided."""
     import nexora.browser as browser

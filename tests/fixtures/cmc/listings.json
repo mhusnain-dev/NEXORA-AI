@@ -2,7 +2,7 @@
   "note": "Synthetic recorded fixture for tests only. Field names are those named in docs/06; values are not market data.",
   "data": [
     {"symbol": "BTC", "rank": 1, "circulating_supply": 19000000, "total_supply": 21000000, "max_supply": 21000000, "followers": 250000},
-    {"symbol": "ETH", "rank": 2, "circulating_supply": 120000000, "total_supply": null, "max_supply": null, "followers": 210000},
+    {"symbol": "ETH", "rank": 2, "circulating_supply": 120000000, "total_supply": null, "max_supply": null},
     {"symbol": "XRP", "rank": 3, "circulating_supply": 55000000000, "total_supply": 100000000000, "max_supply": 100000000000, "followers": 150000}
   ]
 }

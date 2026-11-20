@@ -5,8 +5,6 @@ description = "NEXORA Phase 0 implementation: foundations, data layer, replay ha
 requires-python = ">=3.11"
 dependencies = [
   "PyYAML>=6",
-  "jsonschema>=4",
-  "requests>=2",
 ]
 
 [project.optional-dependencies]

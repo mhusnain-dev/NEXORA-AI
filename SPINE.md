@@ -106,7 +106,7 @@ measured or supplied by the owner.
 1. **No owner decision topic remains** (§4A is empty). The design pass is complete for all owner
    questions. Do not invent new questions or reopen resolved ones.
 2. Phase 0 implementation is built on branch `feature/phase-0-implementation`: tasks A1–A4, B1–B4 and
-   the B5 mechanism are code-complete, with 27 fixture-only tests passing. Draft deliverables are
+   the B5 mechanism are code-complete, with 32 fixture-only tests passing. Draft deliverables are
    `specs/phase-0/feasibility_report.md` and `specs/phase-0/discovery_report.md`.
 3. **Phase gate D5 — STOP.** Live TradingView/Coinglass work (C1–C10), the Singapore region test,
    the NVIDIA measurement, and secret/session wiring need owner access; they are marked NOT VERIFIED
@@ -133,8 +133,8 @@ python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 
 python3 -m pytest -q                                 # Phase 0 implementation (27 recorded-fixture tests)
 ```
 
-Last run (2026-11-20, after Phase 0 foundations): validator + all eight planning harnesses passed;
-`python3 -m pytest -q` → 27 passed. No failures.
+Last run (2026-11-20, after independent review fixes): validator + all eight planning harnesses
+passed; `python3 -m pytest -q` → 32 passed. No failures.
 
 Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
 add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
@@ -186,3 +186,8 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   foundations: single config (NR-01…NR-27), secret-safe logging, SY-11 throttle, SessionProblem,
   Binance/CMC fixture readers, no-look-ahead replay, fail-closed model self-test; 27 pytest tests pass.
   Draft discovery and feasibility reports mark all live page/region work NOT VERIFIED. Stop at gate D5.
+- 2026-11-20 — Independent review fixes before PR #3: CMC now enforces the configured refresh age by
+  default and records a missing follower count as page-read-required; the self-test no longer gates
+  signals on vision (SKILL.md step 6/8); NR-15's PROPOSED bearish RSI values moved out of approved
+  numeric rules into named PROPOSED parameters; throttle built from config; fixed klines provenance;
+  documented the A4 full rule-test gap. 32 tests pass.

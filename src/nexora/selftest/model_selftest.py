@@ -23,9 +23,6 @@ from urllib.parse import urlsplit
 
 from ..config import Config
 
-_ROLES = ("chat", "tool_calling", "vision")
-
-
 @dataclass(frozen=True)
 class CapabilityResult:
     model: str
@@ -60,7 +57,7 @@ class SelfTestRecord:
 
     def status_text(self) -> str:
         """Plain-English status for Settings and health. No key material."""
-        usable = sum(1 for item in self.capabilities if item.chat)
+        usable = sum(1 for item in self.capabilities if item.chat or item.tool_calling or item.vision)
         if self.no_valid_model:
             return "No usable model was found. Signals are blocked."
         vision = "available" if self.recommendations.get("vision") else "not available"
@@ -141,7 +138,11 @@ class ModelSelfTest:
             rate_limit_status=status,
             recommendations=recommendations,
             config_version=self._config.version,
-            valid=bool(models) and all(role in recommendations for role in _ROLES),
+            # SKILL.md step 6 blocks only when NO model passes any capability.
+            # Vision is conditional (step 8), so it must not be a gating rule.
+            valid=bool(models) and any(
+                result.chat or result.tool_calling or result.vision for result in results
+            ),
         )
         self._sink.save(record)
         return record

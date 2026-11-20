@@ -11,6 +11,8 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from ..config import Config
+
 ThrottleEventCallback = Callable[["ThrottleEvent"], None]
 
 
@@ -66,3 +68,17 @@ class PageLoadThrottle:
     def loads_in_window(self) -> int:
         self._expire(self._clock())
         return len(self._loads)
+
+
+def build_page_load_throttle(
+    config: Config,
+    clock: Callable[[], float] = time.monotonic,
+    on_block: ThrottleEventCallback | None = None,
+) -> PageLoadThrottle:
+    """Build the shared throttle from the single config file (SY-11)."""
+    return PageLoadThrottle(
+        limit_per_minute=int(config.require("browser_page_loads_per_minute")),
+        window_seconds=float(config.require("browser_throttle_window_seconds")),
+        clock=clock,
+        on_block=on_block,
+    )

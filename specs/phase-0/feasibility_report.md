@@ -57,6 +57,7 @@ actual TradingView screenshots paired with the extracted data, and the Bitstamp 
 - No valid model from the NVIDIA self-test → no signal (AT-29).
 - Rate-limit header/counter name is not specified in the docs; config lists are empty until discovery; no value is substituted.
 - Canvas/WebGL accessibility, account limits and region reachability are unknown until the live test.
+- Task A4 asks for a test per `docs/11` rule (99 IDs). The fixtures-only harness is in place and the Phase 0 rules have tests, but the full per-rule test matrix is not complete; it is added as each rule is implemented in its phase. No 99-rule coverage is claimed here.
 
 ## 6. Provisional recommended approach (from the approved Q-10 decision)
 

@@ -27,6 +27,25 @@ def test_every_rule_has_status_and_source():
         assert entry.get("source"), f"{name} has no source"
 
 
+def test_status_labels_are_from_the_allowed_set():
+    allowed = {"COURSE", "APPROVED", "PROPOSED", "OPEN"}
+    document = load_config()._document
+    for rule_id, entry in document["numeric_rules"].items():
+        assert entry.get("status") in allowed, f"{rule_id} has invalid status"
+    for name, entry in document["parameters"].items():
+        assert entry.get("status") in allowed, f"{name} has invalid status"
+
+
+def test_proposed_values_are_parameters_not_approved_rules():
+    config = load_config()
+    rule_values = config._document["numeric_rules"]["NR-15"]["values"]
+    assert "bearish_rsi_low" not in rule_values
+    assert "bearish_rsi_high" not in rule_values
+    assert config.get("nr15_bearish_rsi_low") == 60
+    assert config.get("nr15_bearish_rsi_high") == 75
+    assert config.status("nr15_bearish_rsi_low") == "PROPOSED"
+
+
 def test_removed_and_owner_values_are_honoured():
     config = load_config()
     assert config.get("stop_max_pct") is None          # NR-23 removed under Q-17 part 2
@@ -36,6 +55,7 @@ def test_removed_and_owner_values_are_honoured():
     assert config.get("scan_interval_minutes") == 15
     assert config.get("news_interval_minutes") == 5
     assert config.get("browser_page_loads_per_minute") == 6
+    assert config.get("browser_throttle_window_seconds") == 60
 
 
 def test_unreviewed_addresses_fail_closed():

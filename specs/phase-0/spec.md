@@ -44,6 +44,9 @@ replaces TradingView's indicators. [C-13, C-14, C-15; SY-01, SY-03]
    Browser page loads are throttled to at most six per minute — rule SY-11 (APPROVED, Q-27/Q-32),
    test AT-34.
 9. Log the Q-10 conflicts (C-13…C-16) and keep unresolved technical decisions OPEN.
+10. Repository layout (task A1): `pyproject.toml`, `src/nexora/` with `config/`, `logging_config/`,
+   `browser/`, `data/`, `harness/` and `selftest/`, plus `tests/` with recorded fixtures in
+   `tests/fixtures/`. Structure details are in `plan.md`.
 
 ## What is out of scope
 
