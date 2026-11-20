@@ -80,8 +80,15 @@ def build_vote(
     verdict: str = "none",
     style: str = "scalp",
     direction: str = "long",
+    size_key: str = "spot_entry_sizes_pct",
+    size_rule: str = "PR-05",
 ) -> dict[str, Any]:
-    """Build and schema-validate a vote, or raise on an invalid object."""
+    """Build and schema-validate a vote, or raise on an invalid object.
+
+    ``size_key``/``size_rule`` let a futures worker quote the first entry size
+    from the single config (FU-05) instead of the spot 30% note. Every caller
+    keeps the same vote schema: there is no size field to invent.
+    """
     as_of = datetime.fromisoformat(str(task["as_of"]).replace("Z", "+00:00"))
     if as_of.tzinfo is None:
         as_of = as_of.replace(tzinfo=timezone.utc)
@@ -92,8 +99,8 @@ def build_vote(
         valid_until = valid_until.replace(tzinfo=timezone.utc)
     if valid_until < as_of:
         raise ValueError("worker task deadline is before the candle close; no vote is built")
-    first_size = config.require("spot_entry_sizes_pct")[0]
-    size_note = f"First entry {first_size}% of planned capital (PR-05). "
+    first_size = config.require(size_key)[0]
+    size_note = f"First entry {first_size}% of planned capital ({size_rule}). "
     vote: dict[str, Any] = {
         "vote_id": f"V-{task['task_id']}-{worker}",
         "scan_id": task["scan_id"],

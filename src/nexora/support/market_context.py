@@ -17,9 +17,19 @@ from ..config import Config
 RULE_IDS = ("IT-01", "FG-01", "NR-01", "NR-20", "FU-11")
 
 
-def insider_levels(candles: list[dict[str, Any]], price: float, config: Config) -> dict[str, Any]:
-    """Return S, M2, M1, R and the zone from recorded closed monthly candles."""
-    needed = int(config.require("insider_trend_candles"))
+def insider_levels(
+    candles: list[dict[str, Any]],
+    price: float,
+    config: Config,
+    *,
+    count_key: str = "insider_trend_candles",
+) -> dict[str, Any]:
+    """Return S, M2, M1, R and the zone from recorded closed monthly candles.
+
+    ``count_key`` lets the futures worker use the skill's approved name
+    ``it_candle_count``; spot callers keep the unchanged default.
+    """
+    needed = int(config.require(count_key))
     if len(candles) < needed:
         return {"reading_present": False, "reason": f"fewer than {needed} closed monthly candles"}
     last = candles[-needed:]

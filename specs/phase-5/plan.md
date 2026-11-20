@@ -32,10 +32,11 @@ scan time and still true at release (CF-06).
    OI-04, Q-12]
 4. `method-fut-vi-ema-cross` (FU-14): "VI 55/34" means two EMAs of the close, EMA(34) and EMA(55),
    with the Smoothed Heiken Ashi colour as confirmation (Option B, D19; C-01). Bearish cross plus
-   RED confirms short; mirror cross plus GREEN is approved as a proposal (D18). Price source is
-   assumed close (PROPOSED), and counting the cross on the latest closed candle is PROPOSED. The
-   trading timeframe is OPEN (OI-03, Q-11). Entry and target prices come from the normal price
-   chart, not Heikin Ashi prices (C-12). [FU-14, D18, D19, C-01, C-12, OI-03, Q-11]
+   RED confirms short; mirror cross plus GREEN is approved as a proposal (D18). Price source close
+   and counting the cross on the latest closed candle are APPROVED (Q-11). The trading timeframe is
+   the named PROPOSED parameter `fut_vi_ema_timeframe` = `15m` (Q-11, flagged for review), not an
+   OPEN item. Entry and target prices come from the normal price chart, not Heikin Ashi prices
+   (C-12). [FU-14, D18, D19, C-01, C-12, OI-03, Q-11]
 
 ## Confirmation and orchestration
 

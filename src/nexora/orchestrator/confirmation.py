@@ -78,11 +78,18 @@ class Confirmator:
                 self._decisions.record(scan_id, "Vote is for a different pair, market or direction",
                                        pair, vote.get("worker"))
                 continue
-            if vote.get("verdict") != "buy" or not all(
+            # A futures short votes ``sell``; a long (and every spot method)
+            # votes ``buy``. The expected verdict follows the requested
+            # direction, so a wrong-direction vote still cannot count. CF-06:
+            # every condition must be fully true in either case.
+            expected_verdict = "buy" if direction == "long" else "sell"
+            if vote.get("verdict") != expected_verdict or not all(
                 item.get("passed") is True for item in vote.get("conditions", [])
             ):
-                self._decisions.record(scan_id, "Vote has a failed condition or no buy verdict",
-                                       pair, vote.get("worker"))
+                self._decisions.record(
+                    scan_id, f"Vote has a failed condition or no {expected_verdict} verdict",
+                    pair, vote.get("worker"),
+                )
                 continue
             if not vote.get("evidence") or not vote.get("rule_ids"):
                 self._decisions.record(scan_id, "Vote has no proof (evidence and rule IDs)",
@@ -131,8 +138,12 @@ class Confirmator:
             if not SWING_WORKERS <= workers:
                 return self._reject(scan_id, pair, style, "Swing needs both swing votes")
         elif style == "scalp" and market == "futures":
+            # CF-05: three of the four futures skills. CF-09: a futures signal
+            # is never confirmed by spot scalp or swing workers.
             workers = {vote["worker"] for vote in usable}
             needed = 3
+            if not workers <= FUTURES_WORKERS:
+                return self._reject(scan_id, pair, style, "Futures vote from an unknown worker")
             if len(workers & FUTURES_WORKERS) < needed:
                 return self._reject(scan_id, pair, style, f"Futures needs {needed} of 4 futures skills")
         else:

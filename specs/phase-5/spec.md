@@ -33,8 +33,10 @@ Q-03, Q-04, Q-09, Q-10, D18, D19, D21]
      minutes is the default; the 5m and 1m extension is OPEN. [FU-13, OI-04, Q-12]
    - `method-fut-vi-ema-cross` — EMA(34)/EMA(55) cross with the Smoothed Heiken Ashi colour as
      confirmation ("Option B"): bearish cross plus RED confirms short; the mirror cross plus GREEN
-     is approved as a proposal. Price source is assumed close (PROPOSED); cross on the latest
-     closed candle is PROPOSED; the trading timeframe is OPEN. [FU-14, D19, C-01, OI-03, Q-11]
+     is approved as a proposal. Price source close and the cross on the latest closed candle are
+     APPROVED (Q-11); the trading timeframe is a named PROPOSED parameter
+     `fut_vi_ema_timeframe` = `15m` (Q-11, flagged for review), not OPEN. [FU-14, D19, C-01,
+     OI-03, Q-11]
 2. Orchestration support: a futures signal is created only when 3 of the 4 futures skills agree;
    a vote counts only if every condition is fully true, with no relaxed threshold or partial
    credit, and is still true at release; the orchestrator re-checks key numbers in code and rejects

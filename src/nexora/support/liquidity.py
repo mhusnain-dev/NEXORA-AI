@@ -11,9 +11,20 @@ from typing import Any
 
 from ..browser import EXTRACTION_STATUS
 from ..config import Config
-from ..workers.base import require_readable
 
 RULE_IDS = ("NR-13", "NR-07", "PA-03", "SE-01", "SY-03")
+
+
+def _require_readable(readings: dict[str, Any]) -> None:
+    """Import the shared guard lazily: workers import this support module too.
+
+    Importing ``workers.base`` at module level makes ``support`` → ``workers`` →
+    ``support`` circular when a caller imports the support package first. The
+    guard itself is unchanged (SY-03, NW-05, AT-12).
+    """
+    from ..workers.base import require_readable
+
+    require_readable(readings)
 
 
 def evaluate(
@@ -24,7 +35,7 @@ def evaluate(
     ranges: list[str] | None = None,
 ) -> dict[str, Any]:
     """Return valid/not for every requested heatmap range; fail closed on gaps."""
-    require_readable(readings)
+    _require_readable(readings)
     wanted = list(ranges or config.require("liquidity_heatmap_ranges"))
     pct = float(config.require("at_level_pct"))
     minimum_usd = float(config.require("liquidity_min_usd"))

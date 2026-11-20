@@ -124,7 +124,19 @@ class SignalEngine:
                 "margin_mode": "isolated",
                 "stop_after_tp1": "break_even",
             }
-            if stop_loss.get("liquidation_price"):
+            # FU-10 / FU-04: show the exact price when the official reading is
+            # verified; otherwise show only the flagged 2x estimate and record
+            # the flag in the schema's fallback_used field. The exact price is
+            # never shown when UNVERIFIED and no threshold is relaxed here.
+            liquidation = stop_loss.get("liquidation")
+            if liquidation is not None:
+                shown = float((liquidation.get("liquidation_price")
+                               or liquidation.get("shown_price") or 0))
+                if shown > 0:
+                    signal["futures"]["liquidation_price"] = shown
+                if liquidation.get("flag"):
+                    signal.setdefault("fallback_used", []).append(str(liquidation["flag"]))
+            elif stop_loss.get("liquidation_price"):
                 signal["futures"]["liquidation_price"] = float(stop_loss["liquidation_price"])
 
         problem = self._explicit_checks(signal)

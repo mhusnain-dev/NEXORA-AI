@@ -9,7 +9,7 @@
 # docs/07 (environment variable names and intervals), docs/11 (rule IDs),
 # specs/phase-0/tasks.md (build tasks).
 
-config_version: "phase-4-railway-shadow-1"
+config_version: "phase-5-futures-1"
 
 numeric_rules:
   NR-01:
@@ -496,6 +496,82 @@ parameters:
     value: [40, 30, 30]
     status: PROPOSED
     source: "FU-06 — futures close percentages at TP1/TP2/TP3; named futures_tp_close_pct in the skills (Q-29)"
+
+  # Phase 5 — one home for every parameter named by the four futures skills.
+  # Existing keys above are unchanged; where a skill uses a different name for
+  # the same decision, the skill's exact name is added here and the worker uses
+  # it. The dual names are recorded as implementation notes in docs/10 R-14.
+  # Insider Trend (FU-11 / IT-01): Q-03 approved the Bullish long mirror; the
+  # skill names this flag fut_it_bullish_long_enabled and the candle count
+  # it_candle_count (alias of insider_trend_candles above, same approved value).
+  fut_it_bullish_long_enabled:
+    value: true
+    status: APPROVED
+    source: "FU-11 / Q-03 / OI-02 — Bullish zone may vote long; flagged parameter in skills/method-fut-insider-trend-bearish"
+  it_candle_count:
+    value: 18
+    status: APPROVED
+    source: "IT-01 / docs/05; skills/method-fut-insider-trend-bearish — skill name for insider_trend_candles (same approved count)"
+  # Hidden bearish / bullish mirror (FU-12, NR-15): the bearish 60-75 zone is
+  # PROPOSED; the bullish 25-40 zone uses hb_rsi_band_low/high (COURSE) above.
+  fut_hidden_bearish_rsi_low:
+    value: 60
+    status: PROPOSED
+    source: "NR-15 / docs/04 / skills/method-fut-hidden-bearish — PROPOSED bearish futures RSI zone, owner review pending"
+  fut_hidden_bearish_rsi_high:
+    value: 75
+    status: PROPOSED
+    source: "NR-15 / docs/04 / skills/method-fut-hidden-bearish — PROPOSED bearish futures RSI zone, owner review pending"
+  # RSI extremes (FU-13): 15m is APPROVED under Q-12; the two exact bands are
+  # the study-book values. 5m/1m stay OPEN — not implemented and are never
+  # configured as a usable timeframe.
+  fut_rsi_extremes_timeframe:
+    value: "15m"
+    status: APPROVED
+    source: "FU-13 / Q-12 / OI-04 — 15m is the only implemented timeframe; 5m and 1m stay OPEN — not implemented"
+  fut_rsi_extremes_short_low:
+    value: 80
+    status: COURSE
+    source: "FU-13 / study book chapter 8 point 3 — exact short band lower bound (not a display line)"
+  fut_rsi_extremes_short_high:
+    value: 90
+    status: COURSE
+    source: "FU-13 / study book chapter 8 point 3 — exact short band upper bound; not extended above 90"
+  fut_rsi_extremes_long_low:
+    value: 10
+    status: COURSE
+    source: "FU-13 / study book chapter 8 point 5 — exact long band lower bound; not extended below 10"
+  fut_rsi_extremes_long_high:
+    value: 20
+    status: COURSE
+    source: "FU-13 / study book chapter 8 point 5 — exact long band upper bound (not a display line)"
+  # VI EMA cross (FU-14, D19): close, latest closed candle and 34/55 are
+  # APPROVED. The timeframe and the long mirror are PROPOSED named parameters
+  # and are flagged in the vote evidence when used.
+  fut_vi_ema_source:
+    value: close
+    status: APPROVED
+    source: "FU-14 / Q-11 / skills/method-fut-vi-ema-cross — price source is the close"
+  fut_vi_cross_lookback_candles:
+    value: 1
+    status: APPROVED
+    source: "FU-14 / Q-11 — cross counted on the latest closed candle; a larger lookback is not implemented"
+  fut_vi_ema_fast_period:
+    value: 34
+    status: APPROVED
+    source: "FU-14 / D19 — EMA(34) of the close"
+  fut_vi_ema_slow_period:
+    value: 55
+    status: APPROVED
+    source: "FU-14 / D19 — EMA(55) of the close"
+  fut_vi_ema_timeframe:
+    value: "15m"
+    status: PROPOSED
+    source: "FU-14 / Q-11 — named PROPOSED timeframe parameter, flagged for owner review; do not read another timeframe"
+  fut_vi_long_mirror_enabled:
+    value: true
+    status: PROPOSED
+    source: "FU-14 / D18 — long cross + GREEN mirror, approved as a proposal and tested in shadow mode; flagged"
   evidence_target_spot_scalp_signals:
     value: 100
     status: APPROVED

@@ -1,0 +1,65 @@
+{
+  "as_of": "2026-11-20T00:30:00+00:00",
+  "pair": "FUTUSDT",
+  "note": "Recorded TradingView readings for Phase 5 replay. No live page was read; extraction method stays OPEN.",
+  "workers": {
+    "method-fut-insider-trend-bearish": {
+      "data_time": "2026-11-20T00:30:00+00:00",
+      "capture_ref": "recorded 1M Insider Trend capture 2026-11-20T00:30:00Z",
+      "latest_price": 85.0,
+      "monthly_candles": [
+        {"time": "2025-06-01", "open": 82, "high": 90, "low": 80, "close": 88},
+        {"time": "2025-07-01", "open": 88, "high": 96, "low": 85, "close": 94},
+        {"time": "2025-08-01", "open": 94, "high": 101, "low": 91, "close": 99},
+        {"time": "2025-09-01", "open": 99, "high": 105, "low": 96, "close": 103},
+        {"time": "2025-10-01", "open": 103, "high": 110, "low": 100, "close": 108},
+        {"time": "2025-11-01", "open": 108, "high": 114, "low": 105, "close": 112},
+        {"time": "2025-12-01", "open": 112, "high": 120, "low": 110, "close": 118},
+        {"time": "2026-01-01", "open": 118, "high": 119, "low": 112, "close": 115},
+        {"time": "2026-02-01", "open": 115, "high": 117, "low": 109, "close": 111},
+        {"time": "2026-03-01", "open": 111, "high": 116, "low": 107, "close": 114},
+        {"time": "2026-04-01", "open": 114, "high": 118, "low": 111, "close": 116},
+        {"time": "2026-05-01", "open": 116, "high": 119, "low": 113, "close": 117},
+        {"time": "2026-06-01", "open": 117, "high": 120, "low": 115, "close": 119},
+        {"time": "2026-07-01", "open": 119, "high": 119, "low": 116, "close": 118},
+        {"time": "2026-08-01", "open": 118, "high": 120, "low": 117, "close": 119},
+        {"time": "2026-09-01", "open": 119, "high": 118, "low": 115, "close": 117},
+        {"time": "2026-10-01", "open": 117, "high": 119, "low": 114, "close": 118},
+        {"time": "2026-11-01", "open": 118, "high": 120, "low": 116, "close": 119}
+      ]
+    },
+    "method-fut-hidden-bearish": {
+      "data_time": "2026-11-20T00:30:00+00:00",
+      "capture_ref": "recorded pivot and RSI capture 2026-11-20T00:30:00Z",
+      "latest_price": 85.0,
+      "bars_between_pivots": 5,
+      "pivot_highs": [
+        {"price": 100, "rsi": 70, "time": "2026-11-14T00:00:00+00:00"},
+        {"price": 105, "rsi": 65, "time": "2026-11-18T00:00:00+00:00"}
+      ],
+      "pivot_lows": [
+        {"price": 90, "rsi": 30},
+        {"price": 88, "rsi": 35}
+      ]
+    },
+    "method-fut-rsi-extremes": {
+      "data_time": "2026-11-20T00:30:00+00:00",
+      "capture_ref": "recorded RSI(14, close) 15m capture 2026-11-20T00:30:00Z",
+      "latest_price": 85.0,
+      "rsi": 85
+    },
+    "method-fut-vi-ema-cross": {
+      "data_time": "2026-11-20T00:30:00+00:00",
+      "capture_ref": "recorded VI EMA cross capture 2026-11-20T00:30:00Z",
+      "latest_price": 85.0,
+      "ema_source": "close",
+      "ema_fast_period": 34,
+      "ema_slow_period": 55,
+      "ema_fast_previous": 101,
+      "ema_slow_previous": 100,
+      "ema_fast_latest": 99,
+      "ema_slow_latest": 100,
+      "vi_colour": "RED"
+    }
+  }
+}

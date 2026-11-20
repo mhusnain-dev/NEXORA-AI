@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-11-20T00:30:00+00:00",
+  "note": "Recorded official Binance maintenance-margin tier evidence. No URL, tier table or secret is invented; the page key is only a fixture label until discovery records the official source.",
+  "documents": {
+    "binance_liquidation_tiers_recorded": {
+      "payload": {
+        "symbol": "FUTUSDT",
+        "liquidation_price": 76.5,
+        "liquidation_candidates": [76.5],
+        "tier_data": [
+          {"notional_floor": 0, "notional_ceiling": 50000, "maintenance_rate": 0.005}
+        ]
+      },
+      "captured_at": "2026-11-20T00:30:00+00:00",
+      "source_ref": "recorded official Binance maintenance-margin tier response (from Phase 0 discovery fixture)"
+    },
+    "binance_liquidation_tiers_stale": {
+      "payload": {
+        "symbol": "FUTUSDT",
+        "liquidation_price": 76.5,
+        "liquidation_candidates": [76.5],
+        "tier_data": [
+          {"notional_floor": 0, "notional_ceiling": 50000, "maintenance_rate": 0.005}
+        ]
+      },
+      "captured_at": "2026-11-19T23:45:00+00:00",
+      "source_ref": "recorded official Binance maintenance-margin tier response (older candle)"
+    },
+    "binance_liquidation_tiers_ambiguous": {
+      "payload": {
+        "symbol": "FUTUSDT",
+        "liquidation_price": 76.5,
+        "liquidation_candidates": [76.5, 74.0],
+        "tier_data": [
+          {"notional_floor": 0, "notional_ceiling": 50000, "maintenance_rate": 0.005}
+        ]
+      },
+      "captured_at": "2026-11-20T00:30:00+00:00",
+      "source_ref": "recorded official Binance maintenance-margin tier response (two candidates)"
+    },
+    "binance_liquidation_tiers_hurdle": {
+      "payload": "recorded page hurdle: captcha",
+      "captured_at": "2026-11-20T00:30:00+00:00",
+      "source_ref": "recorded official Binance page hurdle"
+    }
+  }
+}

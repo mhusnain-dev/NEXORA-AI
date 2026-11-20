@@ -20,8 +20,9 @@ tasks describe the work to be built in the implementation pass.
   85 and RSI 15. [FU-13, AT-04, OI-04, Q-12]
 - [ ] A4. Build `method-fut-vi-ema-cross`: EMA(34)/EMA(55) cross with Smoothed Heiken Ashi colour as
   confirmation (Option B) — bearish cross + RED short; mirror cross + GREEN long (approved
-  proposal). Price source close assumed (PROPOSED); cross on latest closed candle (PROPOSED);
-  trading timeframe OPEN — not implemented. Entry/target prices from the normal chart, not Heikin
+  proposal). Price source close and cross on the latest closed candle are APPROVED (Q-11); the
+  trading timeframe is the named PROPOSED parameter `fut_vi_ema_timeframe` = `15m` (Q-11, flagged
+  for review), not OPEN. Entry/target prices from the normal chart, not Heikin
   Ashi prices. Test: AT-04 vote. [FU-14, AT-04, D18, D19, C-01, C-12, OI-03, Q-11]
 - [ ] A5. Confirm every worker emits a vote validated against `schemas/vote.schema.json` with proof,
   reading values/states/levels from TradingView only; no independent calculation or invented state.

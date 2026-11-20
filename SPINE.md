@@ -1,12 +1,12 @@
 # SPINE — NEXORA planning repo resume point
 
-**Last updated:** 2026-11-20 (OpenCode session — Phase 4 Railway deployment preparation, runtime-gate tracking and shadow reports build). **Read this file first at the start of every session.**
+**Last updated:** 2026-11-20 (OpenCode session — Phase 5 futures workers, confirmation, risk/liquidation and recorded-fixture tests build). **Read this file first at the start of every session.**
 
 This repo began as a **PLANNING repo**: specs, 28 skills, a roadmap, questions and schemas. On
 2026-11-20 the owner explicitly authorised an implementation pass. Phase 0 foundations, the Phase 1
-core pipeline, Phase 2 remaining spot methods, Phase 3 delivery/safety and the Phase 4 code-side
-deployment preparation now live in `src/nexora/` with recorded-fixture tests in `tests/`; the planning
-docs remain the source of truth. There is still **no trade execution and no secret** in the repository.
+core pipeline, Phase 2 remaining spot methods, Phase 3 delivery/safety, the Phase 4 code-side
+deployment preparation and the Phase 5 futures build now live in `src/nexora/` with recorded-fixture
+tests in `tests/`; the planning docs remain the source of truth. There is still **no trade execution and no secret** in the repository.
 Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning rules.
 
 ---
@@ -66,6 +66,7 @@ Throw-away planning harnesses live in `/tmp/opencode/`; they only test planning 
 | Phase 2 implementation (owner-authorized) | **G4 cleared, built; STOP at G1** | Browser session/reading path (page-data-first, session problems fail closed, extraction OPEN), nine remaining spot workers (price action, VI, sentiment, gains, blind trade, two swing, consolidation, order-block trades), four support workers (liquidity, market context, exchange listing, risk sizing), CF-08 checkers for all new conditions, named Phase 2 config params (PROPOSED flags default disabled) | `AT-02`, `AT-03`, `AT-07`, `AT-12`, `AT-14`, `AT-16`, `AT-23`, `AT-24`, `AT-25`, `AT-34`, `AT-36`, `AT-37` (AT-22/AT-13 flagged, not used) |
 | Phase 3 implementation (owner-authorized) | **E5 cleared; built** | Login-gated six-page dashboard with SSE, shared event bus, notifier with retry/Discord fallback, full News Watch-Dog, Loss Guard and end-to-end recorded replay; config version `phase-3-delivery-and-loss-guard-1` | `AT-09`…`AT-12`, `AT-14`, `AT-17`…`AT-21`, `AT-26`, `AT-28`…`AT-32`, `AT-43`, `AT-44` (AT-22/AT-13 flagged; DCA-2 band OPEN) |
 | Phase 4 implementation (owner-authorized, code-side) | **E5 cleared; built; STOP at F1** | Six-service Railway manifest (docs/07/Q-21, SSE), env-name-only handling, runtime-gate tracker with all live gates NOT RUN, `can_publish_live()` always False, per-method shadow report needing count **and** period, deployment report with no-secret-in-logs check. Config version `phase-4-railway-shadow-1` | `AT-26`…`AT-32`, `AT-35` via the existing engine/validator; new `tests/test_phase4_deployment.py` (12 tests). Live deploy/region/secrets/4-week run NOT RUN |
+| Phase 5 implementation (owner-authorized) | **F1 cleared; built; STOP at Phase 5 gate** | Four futures voters (`method-fut-insider-trend-bearish`, `method-fut-hidden-bearish`, `method-fut-rsi-extremes`, `method-fut-vi-ema-cross`) with schema-valid proof; short-direction 3-of-4 confirmation and CF-08 checkers; futures stop/risk/sizing arithmetic (no stop-distance cap); FU-10 exact liquidation via both read methods with evidence/per-scan cache and flagged FU-04 fallback; released futures short signal + Loss Guard. Config version `phase-5-futures-1`. TradingView stays source of truth; extraction method, 5m/1m RSI and the unclosed Insider Trend candle stay OPEN | new `tests/test_phase5_futures.py` (25 tests) plus the existing suite; `python3 -m pytest -q` → **287 passed**. Live 4-week shadow run / Railway gates still NOT RUN |
 
 Review notes are appended in `docs/11_traceability_matrix.md` (sixth through twelfth reviews).
 
@@ -137,13 +138,18 @@ measured or supplied by the owner.
    AT-22/AT-13 stay flagged, not implemented. Present the replayed dashboard/Telegram result, the
    flagged PROPOSED/OPEN items and the not-specified items to the owner; owner cleared E5 ("go ahead").
    All PROPOSED params stay default-disabled and flagged; no live data, key, cookie or session in the repo.
-7. **Phase gate F1 (Phase 4) — STOP (new).** Phase 4 code-side deliverables are built and
-   recorded-fixture-tested (262 tests pass): six-service manifest, env-name-only handling, runtime-gate
-   tracker and plain-English shadow/deployment reports. Every genuinely live item — Railway deploy,
-   Singapore region test, real secrets/sessions, NVIDIA measurement and the 4-week 100-signal shadow run —
-   is `NOT RUN` and needs the owner's infrastructure; none was fabricated. No signal is published live.
-   Present the reports and flagged items to the owner; the owner decides pass levels. Do not advance to
-   Phase 5 or publish a live signal until the owner approves.
+7. **Phase gate F1 (Phase 4) — CLEARED.** Owner cleared F1 ("please go ahead") and merged PR #7;
+   Phase 5 implementation is authorized and built. Phase 4 live gates (Railway deploy, Singapore region
+   test, real secrets/sessions, NVIDIA measurement, 4-week shadow run) stay `NOT RUN` / owner-owned.
+8. **Phase gate F1.5 (Phase 5) — STOP (new).** Phase 5 futures deliverables are built and
+   recorded-fixture-tested (287 tests pass): four futures voters, 3-of-4 short confirmation, futures
+   stop/risk/sizing, FU-10 exact liquidation (both read methods) with flagged fallback, and released
+   futures short signals with Loss Guard. Every genuinely live item — the 4-week futures shadow run,
+   TradingView/Coinglass extraction, Railway gates — is `NOT RUN` / `OPEN` and needs owner access;
+   none was fabricated. Indicator extraction, the 5m/1m RSI timeframes and the unclosed Insider Trend
+   candle stay OPEN; AT-22/AT-13 stay flagged, not implemented. Present the futures design, flagged
+   PROPOSED/OPEN items and not-specified items for owner review. Do not publish a live signal or relax
+   a vote until the owner approves at this gate.
 
 ---
 
@@ -161,11 +167,11 @@ python3 /tmp/opencode/test_bt03_scan.py              # BT-03 / AT-41, coin-hunti
 python3 /tmp/opencode/test_bt04_monitor.py           # BT-04 / AT-42, always-on 15-min-close monitor
 python3 /tmp/opencode/test_q35_alerts.py             # BT-05 / NW-07 / NR-27 / AT-43 / AT-44
 python3 /tmp/opencode/test_build_plan_gates.py       # OI-18 measurement, OI-19 wiring, NW-07 build task
-python3 -m pytest -q                                 # Phase 0–4 recorded-fixture tests
+python3 -m pytest -q                                 # Phase 0–5 recorded-fixture tests
 ```
 
-Last run (2026-11-20, after Phase 4 build): validator + all planning harnesses passed;
-`python3 -m pytest -q` → **262 passed**. No failures. Original Phase 1 compliance review found 11
+Last run (2026-11-20, after Phase 5 build): validator + all planning harnesses passed;
+`python3 -m pytest -q` → **287 passed**. No failures. Original Phase 1 compliance review found 11
 findings; all were resolved against the source-of-truth docs/schemas/skills:
 
 1. votes now carry the full proof (rule IDs, conditions, evidence, skill version) for replay (CF-07).
@@ -182,7 +188,15 @@ findings; all were resolved against the source-of-truth docs/schemas/skills:
 11. A documented no-vote (disabled worker / OPEN reading) is fail-closed and not retried; only a
     failed or timed-out worker is retried once (CF-06).
 
-AT-22 and AT-13 stay flagged, not implemented. Indicator extraction stays OPEN; no live signal in Phase 1.
+AT-22 and AT-13 stay flagged, not implemented. Indicator extraction stays OPEN; no live signal in the repo.
+
+Phase 5 added recorded fixtures `tests/fixtures/phase5/futures_readings.json` and
+`tests/fixtures/phase5/liquidation.json`, and `tests/test_phase5_futures.py` (25 tests). The exact
+liquidation source stays `null`/OPEN in the shipped config, so `Config.require` fails closed until
+official Binance tier data is discovered and recorded; the tests exercise both read methods with an
+injected recorded source. `Config.overlay()` changes values but not statuses, so an OPEN value cannot
+be silently promoted. A lazy import in `support/liquidity.py` removed a `support` → `workers` →
+`support` circular import exposed when the support package is imported first.
 
 Repo-wide stale-wording rules live in `/tmp/opencode/validate_q31.py`. When a new item is resolved,
 add its IDs to the known-ID set and add stale patterns for the wording that must disappear.
@@ -217,6 +231,14 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   `environment.py` names-only env handling, `readiness.py` runtime gates with every live item NOT RUN,
   `reports.py` plain-English shadow/deployment reports), `tests/test_phase4_deployment.py`. No live
   deploy, region test, secret or shadow run is performed in the repo.
+- Phase 5 implementation: four voters in `src/nexora/workers/fut_*.py` registered in
+  `FUTURES_WORKERS`; `src/nexora/orchestrator/recheck_phase5.py` (CF-08 checkers for futures
+  conditions); `src/nexora/support/futures_risk.py` (stop/risk/leverage maths) and
+  `src/nexora/support/liquidation.py` (FU-10 exact source, two read methods, evidence, per-scan
+  cache, flagged FU-04 fallback); futures wiring in `confirmation.py` and `signals/engine.py`;
+  config keys and `phase-5-futures-1` version in `src/nexora/config/defaults.yaml`; recorded
+  fixtures in `tests/fixtures/phase5/` and tests in `tests/test_phase5_futures.py`. Extraction,
+  5m/1m RSI and the unclosed Insider Trend candle stay OPEN; no live futures signal is published.
 - GitHub remote: `https://github.com/mhusnain-dev/NEXORA-AI` (private, default branch `main`). This
   planning repo is published through pull requests; never commit secrets, cookies or session files.
 
@@ -285,6 +307,19 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
   PROPOSED; no UI rule ID invented). 250 recorded-fixture tests pass; validator and all planning
   harnesses pass. Indicator extraction, C-16 and the DCA-2 band stay OPEN; AT-22/AT-13 stay flagged.
   Stop at phase gate E5 for owner review.
+- 2026-11-20 — Owner cleared F1 ("please go ahead") and merged PR #7; built Phase 5 futures on
+  `feature/phase-5-futures`: four futures voters with schema-valid proof, short-direction 3-of-4
+  confirmation with CF-08 code re-check, futures stop/risk/leverage arithmetic (no stop-distance cap,
+  NR-23 5% removed), FU-10 exact liquidation by both read methods with evidence and a per-scan cache
+  plus the flagged PROPOSED 2x fallback, and released futures short signals with Loss Guard. Config
+  version bumped to `phase-5-futures-1`; the VI timeframe is the named PROPOSED `fut_vi_ema_timeframe`
+  = `15m` (Q-11), the RSI-extremes timeframe is 15m only (Q-12), the Bullish long mirror is a flagged
+  parameter (Q-03), "ST Bearish" is ignored (Q-04), and the exact liquidation source stays OPEN until
+  official data is recorded. R-13 logged and stale "VI timeframe OPEN" wording corrected. A circular
+  import in the support package was fixed with a lazy guard import. 287 recorded-fixture tests pass;
+  validator and all planning harnesses pass. Indicator extraction, 5m/1m RSI and the unclosed Insider
+  Trend candle stay OPEN; AT-22/AT-13 stay flagged. No live futures signal, secret or shadow run — Stop
+  at the Phase 5 gate.
 - 2026-11-20 — Owner cleared E5 ("go ahead"); built the Phase 4 **code-side** deliverables on
   `feature/phase-4-deployment`: six-service Railway manifest from `docs/07` (Q-21, SSE, no
   trading-action service), environment-variable **names only** handling, a runtime-gate tracker with

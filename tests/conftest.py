@@ -100,7 +100,9 @@ def make_task(worker: str, pair: str = "BTCUSDT", market: str = "spot",
 def recorded_vote(worker: str, pair: str = "BTCUSDT", market: str = "spot",
                   style: str = "scalp", direction: str = "long",
                   price: float = 100.0, scan_id: str = "SCAN-1",
-                  passed: bool = True) -> dict:
+                  passed: bool = True, verdict: str | None = None,
+                  conditions: list[dict] | None = None,
+                  timeframes: list[str] | None = None) -> dict:
     """A schema-valid vote built from recorded data (no live readings)."""
     from nexora.config import load_config
 
@@ -114,9 +116,11 @@ def recorded_vote(worker: str, pair: str = "BTCUSDT", market: str = "spot",
         "market": market,
         "direction": direction,
         "style": style,
-        "timeframes": ["1H"],
-        "verdict": "buy",
-        "conditions": [{
+        "timeframes": timeframes or ["1H"],
+        # A futures short votes ``sell``; the default stays ``buy`` so every
+        # existing spot fixture is unchanged (CF-05, CF-06).
+        "verdict": verdict or ("sell" if direction == "short" else "buy"),
+        "conditions": conditions if conditions is not None else [{
             "name": "gates_passed", "rule_id": "CF-01",
             "required": "coin hunting pass and no Level 2/3 block",
             "actual": {"coin_hunting_passed": True, "caution_mode": "normal"},

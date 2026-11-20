@@ -16,7 +16,7 @@ def config():
 
 
 def test_config_version_and_phase3_parameters(config):
-    assert config.version == "phase-4-railway-shadow-1"
+    assert config.version == "phase-5-futures-1"
     assert config.require("level3_popup_sound") is True
     assert config.status("level3_popup_sound") == "APPROVED"
     assert config.require("dca_check_4h_points") == 7
