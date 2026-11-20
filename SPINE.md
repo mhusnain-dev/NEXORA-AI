@@ -208,6 +208,9 @@ add its IDs to the known-ID set and add stale patterns for the wording that must
 - Ground rules: `AGENTS.md`, this file.
 - Truth order: `docs/01_project_brief.md` (owner decisions) → `source/Crypto_Trading_Study_Book_V2.md`
   (trading knowledge) → other `docs/` and `schemas/`.
+- Operating guide: `docs/12_runbook.md` — plain English, no new rules; lists the env-var names, the
+  gated bring-up steps (extraction proof first, then sources, region/model, shadow, live decision),
+  the daily run flow and the fail-closed actions. All live steps stay owner-owned / NOT RUN.
 - Decisions and open questions: `questions/QUESTIONS.md`; open items and risks: `docs/10`.
 - Rule IDs: `docs/11`; numeric rules: `docs/04`; tests: `docs/09`; skills: `docs/03` + `skills/<name>/`.
 - Phases: `specs/phase-0` … `specs/phase-5` (`spec.md`, `plan.md`, `tasks.md` each), `roadmap/ROADMAP.md`.

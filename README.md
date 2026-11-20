@@ -55,6 +55,7 @@ without separate owner authorisation.
 | Path | Contents |
 |---|---|
 | `docs/01`–`docs/11` | Brief, architecture, skill catalog, numeric rules, indicators, tools, deployment, phases, tests, open items, traceability |
+| `docs/12_runbook.md` | Plain-English operating guide: env-var names, gated bring-up steps (extraction proof first), daily run flow and fail-closed actions — no new rules, no live run |
 | `source/Crypto_Trading_Study_Book_V2.md` | The trading knowledge (one skill per method) |
 | `schemas/` | JSON schemas for votes, signals, news alerts, worker tasks and the trading recommendation |
 | `skills/` | 28 skills (markdown), each with `SKILL.md`, tests and references where needed |
